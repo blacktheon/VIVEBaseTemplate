@@ -45,20 +45,20 @@ namespace Immrsiv.VRBase.Editor
 
             var source = selfEntry.Groups[1].Value;
             string viveSource;
-            if (source.StartsWith("file:"))
+            if (source.Contains("?path="))
             {
-                // file:<path>/com.immrsiv.vive-vrbase -> sibling folder
+                // git URL (file:/// or https://): swap the ?path= value, keep any #revision suffix
+                viveSource = Regex.Replace(source,
+                    @"(\?path=)[^#]+", $"$1/Packages/{VivePackage}");
+            }
+            else if (source.StartsWith("file:"))
+            {
+                // Plain local path: file:<path>/com.immrsiv.vive-vrbase -> sibling folder
                 viveSource = Regex.Replace(source, $"{Regex.Escape(SelfPackage)}/?$", VivePackage);
                 if (viveSource == source)
                     throw new System.InvalidOperationException(
                         $"Cannot derive the {VivePackage} location from '{source}'. Add it to " +
                         $"manifest.json manually (sibling folder of this package).");
-            }
-            else if (source.Contains("?path="))
-            {
-                // git URL: swap the path query, keep any #revision suffix
-                viveSource = Regex.Replace(source,
-                    @"(\?path=)[^#]+", $"$1/Packages/{VivePackage}");
             }
             else
                 throw new System.InvalidOperationException(
