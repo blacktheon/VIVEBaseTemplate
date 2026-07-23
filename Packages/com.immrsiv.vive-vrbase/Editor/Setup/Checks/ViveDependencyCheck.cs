@@ -30,6 +30,12 @@ namespace Immrsiv.VRBase.Editor
         public override void Fix()
         {
             var manifest = File.ReadAllText(ManifestPath);
+            if (Regex.IsMatch(manifest, $"\"{Regex.Escape(VivePackage)}\"\\s*:"))
+            {
+                // Entry already present (e.g. a previous attempt); just retry the resolve.
+                Client.Resolve();
+                return;
+            }
             var selfEntry = Regex.Match(manifest,
                 $"\"{Regex.Escape(SelfPackage)}\"\\s*:\\s*\"([^\"]+)\"");
             if (!selfEntry.Success)
@@ -43,6 +49,10 @@ namespace Immrsiv.VRBase.Editor
             {
                 // file:<path>/com.immrsiv.vive-vrbase -> sibling folder
                 viveSource = Regex.Replace(source, $"{Regex.Escape(SelfPackage)}/?$", VivePackage);
+                if (viveSource == source)
+                    throw new System.InvalidOperationException(
+                        $"Cannot derive the {VivePackage} location from '{source}'. Add it to " +
+                        $"manifest.json manually (sibling folder of this package).");
             }
             else if (source.Contains("?path="))
             {
