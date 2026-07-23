@@ -18,12 +18,13 @@ namespace Immrsiv.VRBase.Editor
     {
         public static List<SetupCheck> CreateAll() => new List<SetupCheck>
         {
-            // Populated by Tasks 6-9, in fix order:
+            new ColorSpaceCheck(),
+            new InputHandlerCheck(),
+            new CompanyNameCheck(),
+            new AndroidPlayerCheck(),
+            // Populated by Tasks 7-9, in fix order:
             // new ViveDependencyCheck(),
             // new SamplesImportedCheck(),
-            // new ColorSpaceCheck(),
-            // new InputHandlerCheck(),
-            // new AndroidPlayerCheck(),
             // new XRLoaderCheck(),
             // new OpenXRFeaturesCheck(),
             // new URPSettingsCheck(),
