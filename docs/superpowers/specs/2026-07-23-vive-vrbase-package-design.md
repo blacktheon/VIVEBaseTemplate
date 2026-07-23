@@ -103,11 +103,13 @@ in order. Nothing changes without a click. Checks re-evaluate on window focus.
 | 2 | Samples imported | XRI: Starter Assets, Hands Interaction Demo · XR Hands: HandVisualizer · Vive: VIVE OpenXR Samples, VIVE OpenXR Toolkits | `UnityEditor.PackageManager.UI.Sample.Import()` |
 | 3 | Color space | Linear | `PlayerSettings.colorSpace` |
 | 4 | Input handling | Input System (new) only | `activeInputHandler = 1` via SerializedObject |
-| 5 | Android player | minSdk 29, ARM64, IL2CPP | PlayerSettings API |
-| 6 | XR Plug-in Management | OpenXR loader enabled for Standalone and Android, init-on-start | `XRPackageMetadataStore.AssignLoader` / XRGeneralSettingsPerBuildTarget API |
-| 7 | OpenXR features | Enable the same interaction profiles / Vive features as this project (e.g. VIVE XR Hand Tracking on Android; exact per-platform list extracted from `Assets/XR/Settings/OpenXR Package Settings.asset` during implementation) | `OpenXRSettings` / `FeatureHelpers` API |
-| 8 | URP settings | Quality levels "Mobile"/"PC" using Mobile_RPAsset/PC_RPAsset; default render pipeline assigned | Import "VR Project Settings" sample into Assets, then assign via `QualitySettings`/`GraphicsSettings` API |
-| 9 | Build target | Android suggested | Prompt only — button opens Build Settings / triggers switch after confirm |
+| 5 | Company name | `Immrsiv` (product name stays per-project) | `PlayerSettings.companyName` |
+| 6 | Android player | minSdk 29, ARM64, IL2CPP, graphics API GLES3 only (Vulkan removed), texture compression ASTC, default orientation Landscape Left, "Override default package name" unchecked | PlayerSettings API + SerializedObject for the override flag |
+| 7 | XR Plug-in Management | OpenXR loader enabled for Standalone and Android, init-on-start | `XRPackageMetadataStore.AssignLoader` / XRGeneralSettingsPerBuildTarget API |
+| 8 | OpenXR | Render mode Single Pass Instanced / Multi-view on both platforms; enabled features (from this project): Android — ViveHandTracking, HandInteractionProfile, VIVEFocus3Feature, VIVEFocus3Profile; Standalone — ViveHandTracking, HandInteractionProfile, VIVEFocus3Profile, VIVECosmosProfile | `OpenXRSettings` / `FeatureHelpers` API |
+| 9 | XR Project Validation (advisory) | No outstanding validation issues (mirrors the "Fix All" the user ran) | XR Core Utils `BuildValidator`: run automatic fixes, open the validation page for the rest |
+| 10 | URP settings | Mobile_RPAsset (MSAA 4x, HDR off) / PC_RPAsset assigned to quality levels by name heuristic; default render pipeline = PC | Import "VR Project Settings" sample into Assets, then assign via `QualitySettings`/`GraphicsSettings` API |
+| 11 | Build target (advisory) | Android suggested | Prompt only — button triggers switch after confirm |
 
 Ordering constraint: check 1 triggers a domain reload (package resolve) before
 checks 2–9 make sense; the window state machine simply re-evaluates after

@@ -15,7 +15,8 @@
 - Vive OpenXR is NEVER downloaded from Vive's GitHub; it is the frozen copy in `Packages/com.htc.upm.vive.openxr`. No repo URL is hardcoded anywhere — the installer derives it from the manifest entry of `com.immrsiv.vive-vrbase` itself.
 - Required samples: XRI "Starter Assets" + "Hands Interaction Demo"; XR Hands "HandVisualizer"; Vive "VIVE OpenXR Samples" + "VIVE OpenXR Toolkits" (displayNames verified against each package.json).
 - Assets are MOVED (file+meta together, or `AssetDatabase.MoveAsset`) so GUIDs are preserved; never copy an asset to a second imported location (duplicate GUIDs). `Samples~` folders are exempt (Unity ignores `~` folders).
-- Expected settings (captured from this project): Linear color space; `activeInputHandler` = 1 (Input System); Android minSdk 29, ARM64 (`AndroidTargetArchitectures: 2`), IL2CPP, graphics API OpenGLES3 (non-automatic); OpenXR loader on Standalone + Android; enabled OpenXR features by class name — Android: `ViveHandTracking`, `HandInteractionProfile`, `VIVEFocus3Feature`, `VIVEFocus3Profile`; Standalone: `ViveHandTracking`, `HandInteractionProfile`, `VIVEFocus3Profile`, `VIVECosmosProfile`.
+- Expected settings (captured from this project and confirmed by the user as their full change list vs a default URP project): Linear color space; `activeInputHandler` = 1 (Input System); company name `Immrsiv` (product name stays per-project); default orientation Landscape Left (`defaultScreenOrientation: 3`); `overrideDefaultApplicationIdentifier` = 0 (unchecked); Android minSdk 29, ARM64 (`AndroidTargetArchitectures: 2`), IL2CPP, graphics API OpenGLES3 only (Vulkan removed, non-automatic), texture compression ASTC (`m_BuildTargetDefaultTextureCompressionFormat` Android = 3); OpenXR loader on Standalone + Android; OpenXR render mode Single Pass Instanced / Multi-view (`m_renderMode: 1`) on both platforms; enabled OpenXR features by class name — Android: `ViveHandTracking`, `HandInteractionProfile`, `VIVEFocus3Feature`, `VIVEFocus3Profile`; Standalone: `ViveHandTracking`, `HandInteractionProfile`, `VIVEFocus3Profile`, `VIVECosmosProfile`; XR Project Validation issues fixed (the user ran "Fix All" — its persistent effects, IL2CPP/ARM64 among them, are individually checked; a dedicated advisory check re-runs auto-fixes for teammates).
+- Mobile_RPAsset ships with the user's tweaks baked in (MSAA 4x, HDR off — verified `m_MSAA: 4`, `m_SupportsHDR: 0`); PC_RPAsset is HDR on / MSAA off. No separate check needed — the sample delivers the assets verbatim.
 - Unity editor binary: `C:\Program Files\Unity\Hub\Editor\6000.3.19f1\Editor\Unity.exe`. Batch commands require the Unity editor to be CLOSED for this project first (check: `Temp\UnityLockfile` absent). All commands below run from the project root `C:\Work\Unity\DSTA\VRBaseTemplate`.
 - After every batch run, check `$LASTEXITCODE` and read the tail of the specified `-logFile`.
 - No unit-test framework applies to Unity editor tooling here; each task's "test" is a scripted batch-mode verification with expected output. Do not skip them.
@@ -142,6 +143,8 @@ git commit -m "Embed Vive OpenXR 2.5.1 as local package; drop Vive GitHub depend
     "Unity.XR.Management.Editor",
     "Unity.XR.OpenXR",
     "Unity.XR.OpenXR.Editor",
+    "Unity.XR.CoreUtils",
+    "Unity.XR.CoreUtils.Editor",
     "Unity.RenderPipelines.Core.Runtime",
     "Unity.RenderPipelines.Universal.Runtime"
   ],
@@ -695,15 +698,25 @@ namespace Immrsiv.VRBase.Editor
 `.../Checks/AndroidPlayerCheck.cs`:
 ```csharp
 using System.Collections.Generic;
+using System.Linq;
 using UnityEditor;
 using UnityEditor.Build;
+using UnityEngine;
 using UnityEngine.Rendering;
 
 namespace Immrsiv.VRBase.Editor
 {
     public class AndroidPlayerCheck : SetupCheck
     {
-        public override string Label => "Android player: minSdk 29, ARM64, IL2CPP, OpenGLES3";
+        public override string Label =>
+            "Android player: minSdk 29, ARM64, IL2CPP, GLES3 (no Vulkan), ASTC, Landscape Left";
+
+        static SerializedProperty OverrideAppIdProp(out SerializedObject so)
+        {
+            var asset = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset").First();
+            so = new SerializedObject(asset);
+            return so.FindProperty("overrideDefaultApplicationIdentifier");
+        }
 
         public override bool Evaluate(out string details)
         {
@@ -717,7 +730,14 @@ namespace Immrsiv.VRBase.Editor
             var apis = PlayerSettings.GetGraphicsAPIs(BuildTarget.Android);
             if (PlayerSettings.GetUseDefaultGraphicsAPIs(BuildTarget.Android) ||
                 apis.Length != 1 || apis[0] != GraphicsDeviceType.OpenGLES3)
-                issues.Add("graphics APIs not exactly [OpenGLES3]");
+                issues.Add("graphics APIs not exactly [OpenGLES3] (remove Vulkan)");
+            if (PlayerSettings.defaultInterfaceOrientation != UIOrientation.LandscapeLeft)
+                issues.Add($"orientation {PlayerSettings.defaultInterfaceOrientation} (want LandscapeLeft)");
+            if (OverrideAppIdProp(out _).boolValue)
+                issues.Add("'Override default package name' is checked (want unchecked)");
+            var formats = PlayerSettings.Android.textureCompressionFormats;
+            if (formats.Length != 1 || formats[0] != TextureCompressionFormat.ASTC)
+                issues.Add("texture compression not exactly [ASTC]");
 
             details = issues.Count == 0 ? "All Android player settings match."
                                         : "Wrong: " + string.Join("; ", issues);
@@ -732,13 +752,44 @@ namespace Immrsiv.VRBase.Editor
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
             PlayerSettings.SetGraphicsAPIs(BuildTarget.Android,
                 new[] { GraphicsDeviceType.OpenGLES3 });
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
+            var prop = OverrideAppIdProp(out var so);
+            prop.boolValue = false;
+            so.ApplyModifiedProperties();
+            PlayerSettings.Android.textureCompressionFormats =
+                new[] { TextureCompressionFormat.ASTC };
             AssetDatabase.SaveAssets();
         }
     }
 }
 ```
+(`TextureCompressionFormat` is `UnityEditor.TextureCompressionFormat`; `PlayerSettings.Android.textureCompressionFormats` writes the versioned `m_BuildTargetDefaultTextureCompressionFormat` field — value 3 = ASTC, matching this project. If that property doesn't exist in 6000.3, fall back to a SerializedObject edit of the same field.)
 
-- [ ] **Step 4: Register the three checks**
+- [ ] **Step 3b: Write CompanyNameCheck**
+
+`.../Checks/CompanyNameCheck.cs`:
+```csharp
+using UnityEditor;
+
+namespace Immrsiv.VRBase.Editor
+{
+    public class CompanyNameCheck : SetupCheck
+    {
+        public override string Label => "Company name: Immrsiv";
+
+        public override bool Evaluate(out string details)
+        {
+            details = $"Current: '{PlayerSettings.companyName}', expected: 'Immrsiv'. " +
+                      "(Product name is per-project and not enforced.)";
+            return PlayerSettings.companyName == "Immrsiv";
+        }
+
+        public override void Fix() => PlayerSettings.companyName = "Immrsiv";
+    }
+}
+```
+
+- [ ] **Step 4: Register the four checks**
 
 In `SetupCheck.cs` registry, replace the commented list with:
 ```csharp
@@ -746,21 +797,22 @@ In `SetupCheck.cs` registry, replace the commented list with:
         {
             new ColorSpaceCheck(),
             new InputHandlerCheck(),
+            new CompanyNameCheck(),
             new AndroidPlayerCheck(),
         };
 ```
 (Later tasks extend this list; final order is the one in Task 9 Step 4.)
 
-- [ ] **Step 5: Verify all three PASS in this project**
+- [ ] **Step 5: Verify all four PASS in this project**
 
 Run: `& "C:\Program Files\Unity\Hub\Editor\6000.3.19f1\Editor\Unity.exe" -batchmode -quit -projectPath . -executeMethod Immrsiv.VRBase.Editor.SetupCLI.RunChecks -logFile Logs\task6.log; $LASTEXITCODE`
-Expected: exit 0; log contains three `[SetupCheck] PASS` lines and `0 failure(s)`. This project is the ground truth — a FAIL here means the check reads the wrong thing (fix the check, not the project).
+Expected: exit 0; log contains four `[SetupCheck] PASS` lines and `0 failure(s)`. This project is the ground truth — a FAIL here means the check reads the wrong thing (fix the check, not the project).
 
 - [ ] **Step 6: Commit**
 
 ```powershell
 git add Packages/com.immrsiv.vive-vrbase/Editor
-git commit -m "Add color space, input handler and Android player setup checks"
+git commit -m "Add color space, input handler, company name and Android player setup checks"
 ```
 
 ---
@@ -1057,7 +1109,7 @@ namespace Immrsiv.VRBase.Editor
         };
 
         public override string Label =>
-            "OpenXR features: Vive hand tracking + Focus 3 / Cosmos profiles";
+            "OpenXR: Single Pass Instanced + Vive hand tracking / Focus 3 / Cosmos features";
 
         static IEnumerable<(BuildTargetGroup group, OpenXRFeature feature)> MissingFeatures()
         {
@@ -1076,15 +1128,28 @@ namespace Immrsiv.VRBase.Editor
             }
         }
 
+        static IEnumerable<BuildTargetGroup> WrongRenderMode()
+        {
+            foreach (var group in Expected.Keys)
+            {
+                var settings = OpenXRSettings.GetSettingsForBuildTargetGroup(group);
+                // Single Pass Instanced on PC, shown as Multi-view on Android — same enum value.
+                if (settings != null &&
+                    settings.renderMode != OpenXRSettings.RenderMode.SinglePassInstanced)
+                    yield return group;
+            }
+        }
+
         public override bool Evaluate(out string details)
         {
-            // Also verify the Vive package is present; without it the feature types don't exist.
-            var missing = MissingFeatures()
-                .Select(m => $"{m.group}:{m.feature.GetType().Name}").ToList();
-            details = missing.Count == 0
-                ? "All expected OpenXR features enabled."
-                : "Disabled: " + string.Join(", ", missing);
-            return missing.Count == 0;
+            var problems = MissingFeatures()
+                .Select(m => $"{m.group}:{m.feature.GetType().Name} disabled")
+                .Concat(WrongRenderMode().Select(g => $"{g}: render mode not Single Pass Instanced"))
+                .ToList();
+            details = problems.Count == 0
+                ? "Render mode Single Pass Instanced; all expected OpenXR features enabled."
+                : string.Join(", ", problems);
+            return problems.Count == 0;
         }
 
         public override void Fix()
@@ -1094,6 +1159,12 @@ namespace Immrsiv.VRBase.Editor
                 feature.enabled = true;
                 EditorUtility.SetDirty(feature);
             }
+            foreach (var group in WrongRenderMode().ToList())
+            {
+                var settings = OpenXRSettings.GetSettingsForBuildTargetGroup(group);
+                settings.renderMode = OpenXRSettings.RenderMode.SinglePassInstanced;
+                EditorUtility.SetDirty(settings);
+            }
             AssetDatabase.SaveAssets();
         }
     }
@@ -1102,12 +1173,12 @@ namespace Immrsiv.VRBase.Editor
 
 - [ ] **Step 3: Register after AndroidPlayerCheck**
 
-Registry order now: `ViveDependencyCheck, SamplesImportedCheck, ColorSpaceCheck, InputHandlerCheck, AndroidPlayerCheck, XRLoaderCheck, OpenXRFeaturesCheck`.
+Registry order now: `ViveDependencyCheck, SamplesImportedCheck, ColorSpaceCheck, InputHandlerCheck, CompanyNameCheck, AndroidPlayerCheck, XRLoaderCheck, OpenXRFeaturesCheck`.
 
 - [ ] **Step 4: Verify all PASS in this project**
 
 Run: `& "C:\Program Files\Unity\Hub\Editor\6000.3.19f1\Editor\Unity.exe" -batchmode -quit -projectPath . -executeMethod Immrsiv.VRBase.Editor.SetupCLI.RunChecks -logFile Logs\task8.log; $LASTEXITCODE`
-Expected: exit 0, seven PASS lines. If `OpenXRSettings.GetSettingsForBuildTargetGroup` does not compile (API surface differs), the fallback is `UnityEditor.XR.OpenXR.OpenXRSettings` build-target accessors — resolve against the OpenXR 1.16.1 source in `Library/PackageCache/com.unity.xr.openxr@*`.
+Expected: exit 0, eight PASS lines. If `OpenXRSettings.GetSettingsForBuildTargetGroup` does not compile (API surface differs), the fallback is `UnityEditor.XR.OpenXR.OpenXRSettings` build-target accessors — resolve against the OpenXR 1.16.1 source in `Library/PackageCache/com.unity.xr.openxr@*`.
 
 - [ ] **Step 5: Commit**
 
@@ -1263,6 +1334,69 @@ namespace Immrsiv.VRBase.Editor
 }
 ```
 
+- [ ] **Step 3b: Write XRValidationCheck (advisory — replicates "Project Validation → Fix All")**
+
+`.../Checks/XRValidationCheck.cs`:
+```csharp
+using System.Collections.Generic;
+using System.Linq;
+using Unity.XR.CoreUtils.Editor;
+using UnityEditor;
+
+namespace Immrsiv.VRBase.Editor
+{
+    /// <summary>Mirrors the user's "XR Project Validation - Fix All" step. Advisory:
+    /// some rules depend on transient editor state, so it warns rather than fails.
+    /// Fix runs every automatic fix, then opens the Project Validation page if
+    /// anything non-automatic remains.</summary>
+    public class XRValidationCheck : SetupCheck
+    {
+        static readonly BuildTargetGroup[] Groups =
+            { BuildTargetGroup.Standalone, BuildTargetGroup.Android };
+
+        public override string Label => "XR Project Validation: no outstanding issues";
+        public override bool IsAdvisory => true;
+
+        static List<(BuildTargetGroup group, BuildValidationRule rule)> Failures()
+        {
+            var result = new List<(BuildTargetGroup, BuildValidationRule)>();
+            foreach (var group in Groups)
+            {
+                var failures = new HashSet<BuildValidationRule>();
+                BuildValidator.GetCurrentValidationIssues(failures, group);
+                result.AddRange(failures.Select(f => (group, f)));
+            }
+            return result;
+        }
+
+        public override bool Evaluate(out string details)
+        {
+            var failures = Failures();
+            details = failures.Count == 0
+                ? "No outstanding XR validation issues."
+                : $"{failures.Count} issue(s): " +
+                  string.Join("; ", failures.Take(3).Select(f => f.rule.Message)) +
+                  (failures.Count > 3 ? "; …" : "");
+            return failures.Count == 0;
+        }
+
+        public override void Fix()
+        {
+            int remaining = 0;
+            foreach (var (_, rule) in Failures())
+            {
+                if (rule.FixIt != null && rule.FixItAutomatic) rule.FixIt();
+                else remaining++;
+            }
+            AssetDatabase.SaveAssets();
+            if (remaining > 0 && !UnityEngine.Application.isBatchMode)
+                SettingsService.OpenProjectSettings("Project/XR Plug-in Management/Project Validation");
+        }
+    }
+}
+```
+(`BuildValidator`/`BuildValidationRule` live in XR Core Utils (`Unity.XR.CoreUtils.Editor`), pulled in transitively by XRI. If `GetCurrentValidationIssues`'s signature differs in the installed version, adapt against the source in `Library/PackageCache/com.unity.xr.core-utils@*/Editor/BuildValidation/`.)
+
 - [ ] **Step 4: Final registry order**
 
 ```csharp
@@ -1272,24 +1406,33 @@ namespace Immrsiv.VRBase.Editor
             new SamplesImportedCheck(),
             new ColorSpaceCheck(),
             new InputHandlerCheck(),
+            new CompanyNameCheck(),
             new AndroidPlayerCheck(),
             new XRLoaderCheck(),
             new OpenXRFeaturesCheck(),
+            new XRValidationCheck(),
             new URPSettingsCheck(),
             new BuildTargetCheck(),
         };
 ```
+Note `SetupCLI.FixAll` skips advisory checks; extend it so advisory checks with automatic fixes still run their non-interactive part in batch mode:
+in `SetupCLI.FixAll`, replace `if (ok || check.IsAdvisory) continue;` with
+```csharp
+                if (ok) continue;
+                if (check is BuildTargetCheck) continue; // interactive only
+```
+so `XRValidationCheck.Fix()` (safe in batch — it only opens a window outside batch mode) runs during FixAll.
 
 - [ ] **Step 5: Verify — full RunChecks in this project**
 
 Run: `& "C:\Program Files\Unity\Hub\Editor\6000.3.19f1\Editor\Unity.exe" -batchmode -quit -projectPath . -executeMethod Immrsiv.VRBase.Editor.SetupCLI.RunChecks -logFile Logs\task9.log; $LASTEXITCODE`
-Expected: exit 0. Eight PASS lines + BuildTargetCheck as PASS or WARN (depending on the machine's active target — WARN is acceptable, it is advisory). If URPSettingsCheck FAILs because this project's GraphicsSettings default pipeline was empty, run FixAll once (`-executeMethod Immrsiv.VRBase.Editor.SetupCLI.FixAll`), rerun RunChecks, and include the GraphicsSettings change in the commit.
+Expected: exit 0. Nine PASS lines + XRValidationCheck PASS or WARN (WARN acceptable — advisory; if it warns, read which rules fail and confirm they are transient/editor-state rules, not real gaps) + BuildTargetCheck PASS or WARN (machine-dependent, advisory). If URPSettingsCheck FAILs because this project's GraphicsSettings default pipeline was empty, run FixAll once (`-executeMethod Immrsiv.VRBase.Editor.SetupCLI.FixAll`), rerun RunChecks, and include the GraphicsSettings change in the commit.
 
 - [ ] **Step 6: Commit**
 
 ```powershell
 git add -A
-git commit -m "Add URP settings and build target checks; complete setup registry"
+git commit -m "Add URP, XR validation and build target checks; complete setup registry"
 ```
 
 ---
