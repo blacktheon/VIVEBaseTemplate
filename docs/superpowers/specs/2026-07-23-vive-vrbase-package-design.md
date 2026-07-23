@@ -1,7 +1,7 @@
-# DSTA Vive VR Base Package — Design
+# Immrsiv Vive VR Base Package — Design
 
 **Date:** 2026-07-23
-**Package:** `com.dsta.vive-vrbase` (display name "DSTA Vive VR Base")
+**Package:** `com.immrsiv.vive-vrbase` (display name "Immrsiv Vive VR Base")
 **Project:** VRBaseTemplate, Unity 6000.3.19f1, URP 17.3.0
 
 ## Purpose
@@ -9,7 +9,7 @@
 Let teammates start VR development two ways from this single repo:
 
 1. **Fork workflow** — fork/clone VRBaseTemplate and open it: a complete, pre-configured VR project.
-2. **Import workflow** — add `https://github.com/<org>/VRBaseTemplate.git?path=Packages/com.dsta.vive-vrbase` to any existing Unity 6 URP project and follow the setup window: same packages, prefabs, and settings with minimum manual work.
+2. **Import workflow** — add `<repo git URL>?path=Packages/com.immrsiv.vive-vrbase` to any existing Unity 6 URP project and follow the setup window: same packages, prefabs, and settings with minimum manual work.
 
 Internal use only; third-party assets (NWH, Vive samples) may be copied into the package freely.
 
@@ -19,16 +19,16 @@ Everything lives in this repo. Two embedded UPM packages are added under `Packag
 
 ```
 Packages/
-├─ com.dsta.vive-vrbase/
+├─ com.immrsiv.vive-vrbase/
 │  ├─ package.json
 │  ├─ Runtime/
-│  │  ├─ DSTA.VRBase.asmdef
+│  │  ├─ Immrsiv.VRBase.asmdef
 │  │  ├─ Prefabs/        Environment, Grabbable, ViveRig   (moved from Assets/Prefabs)
 │  │  ├─ Scripts/        SwitchControllerHandController, TeleportActivatorController
 │  │  │                  (moved from Assets/Scripts/Controllers)
 │  │  └─ Art/            MAT_Hand.mat + NWH dependency closure of Environment.prefab
 │  ├─ Editor/
-│  │  ├─ DSTA.VRBase.Editor.asmdef
+│  │  ├─ Immrsiv.VRBase.Editor.asmdef
 │  │  ├─ VRBaseSetupWindow.cs
 │  │  ├─ Checks/         one class per setup check (see Setup window)
 │  │  ├─ ViveDependencyInstaller.cs
@@ -48,9 +48,9 @@ The manifest entry `"com.htc.upm.vive.openxr": "https://github.com/ViveSoftware/
 
 No file in either package exceeds GitHub's 100 MB limit (verified), so no Git LFS needed. Repo working tree grows by roughly 650 MB (Vive copy 525 MB + moved/copied assets).
 
-## package.json (com.dsta.vive-vrbase)
+## package.json (com.immrsiv.vive-vrbase)
 
-- `name`: `com.dsta.vive-vrbase`, `version`: `1.0.0`, `unity`: `6000.3`
+- `name`: `com.immrsiv.vive-vrbase`, `version`: `1.0.0`, `unity`: `6000.3`
 - `dependencies` (installed automatically by Package Manager):
   - `com.unity.xr.management`: `4.5.4`
   - `com.unity.xr.interaction.toolkit`: `3.3.2`
@@ -60,10 +60,12 @@ No file in either package exceeds GitHub's 100 MB limit (verified), so no Git LF
   - `com.unity.render-pipelines.universal`: `17.3.0`
 - `samples`: "VR Project Settings" entry.
 - The Vive package cannot be a package.json dependency (git/local deps are not
-  supported there); it is installed by `ViveDependencyInstaller` writing the
-  manifest entry `"com.htc.upm.vive.openxr": "https://github.com/<org>/VRBaseTemplate.git?path=Packages/com.htc.upm.vive.openxr"`.
-  In the fork workflow the embedded folder is already present, so the installer
-  detects it and does nothing.
+  supported there); it is installed by `ViveDependencyInstaller` writing a
+  manifest entry for `com.htc.upm.vive.openxr`. **No repo URL is hardcoded:**
+  the installer reads the manifest entry for `com.immrsiv.vive-vrbase` itself
+  (a git URL in the import workflow), and reuses the same base URL with
+  `?path=Packages/com.htc.upm.vive.openxr`. In the fork workflow the embedded
+  folder is already present, so the installer detects it and does nothing.
 
 ## Prefab asset resolution
 
@@ -90,14 +92,14 @@ determined from the two scripts' usings during implementation).
 
 ## Setup window (goal 3)
 
-Menu: **DSTA → VR Base Setup**. Auto-opens once after package install
+Menu: **Immrsiv → VR Base Setup**. Auto-opens once after package install
 (`InitializeOnLoad` + a SessionState/EditorPrefs flag). Each check row shows
 name, current vs expected state, and a **Fix** button; a **Fix All** runs them
 in order. Nothing changes without a click. Checks re-evaluate on window focus.
 
 | # | Check | Expected (captured from this project) | Fix action |
 |---|---|---|---|
-| 1 | Vive OpenXR package | `com.htc.upm.vive.openxr` 2.5.1 present | Add manifest entry (git URL `?path=Packages/com.htc.upm.vive.openxr`) |
+| 1 | Vive OpenXR package | `com.htc.upm.vive.openxr` 2.5.1 present | Add manifest entry (base URL derived from this package's own manifest entry, `?path=Packages/com.htc.upm.vive.openxr`) |
 | 2 | Samples imported | XRI: Starter Assets, Hands Interaction Demo · XR Hands: HandVisualizer · Vive: VIVE OpenXR Samples, VIVE OpenXR Toolkits | `UnityEditor.PackageManager.UI.Sample.Import()` |
 | 3 | Color space | Linear | `PlayerSettings.colorSpace` |
 | 4 | Input handling | Input System (new) only | `activeInputHandler = 1` via SerializedObject |
