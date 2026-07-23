@@ -1,0 +1,22 @@
+{
+  "name": "com.immrsiv.vive-vrbase",
+  "version": "1.0.0",
+  "displayName": "Immrsiv Vive VR Base",
+  "description": "Internal VR base template: XR package prerequisites, ready-made VR prefabs (Environment, Grabbable, ViveRig) and a project setup window for Vive OpenXR development.",
+  "unity": "6000.3",
+  "dependencies": {
+    "com.unity.xr.management": "4.5.4",
+    "com.unity.xr.interaction.toolkit": "3.3.2",
+    "com.unity.xr.hands": "1.7.3",
+    "com.unity.xr.openxr": "1.16.1",
+    "com.unity.inputsystem": "1.19.0",
+    "com.unity.render-pipelines.universal": "17.3.0"
+  },
+  "samples": [
+    {
+      "displayName": "VR Project Settings",
+      "description": "URP pipeline assets, renderers and volume profile preconfigured for VR (PC + Mobile).",
+      "path": "Samples~/VR Project Settings"
+    }
+  ]
+}

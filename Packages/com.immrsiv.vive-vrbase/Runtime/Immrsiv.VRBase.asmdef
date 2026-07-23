@@ -1,0 +1,9 @@
+{
+  "name": "Immrsiv.VRBase",
+  "rootNamespace": "Immrsiv.VRBase",
+  "references": [
+    "Unity.XR.Interaction.Toolkit",
+    "Unity.InputSystem"
+  ],
+  "autoReferenced": true
+}

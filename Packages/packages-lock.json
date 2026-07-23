@@ -11,6 +11,19 @@
         "com.unity.xr.interaction.toolkit": "2.5.4"
       }
     },
+    "com.immrsiv.vive-vrbase": {
+      "version": "file:com.immrsiv.vive-vrbase",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.unity.xr.management": "4.5.4",
+        "com.unity.xr.interaction.toolkit": "3.3.2",
+        "com.unity.xr.hands": "1.7.3",
+        "com.unity.xr.openxr": "1.16.1",
+        "com.unity.inputsystem": "1.19.0",
+        "com.unity.render-pipelines.universal": "17.3.0"
+      }
+    },
     "com.unity.ai.navigation": {
       "version": "2.0.13",
       "depth": 0,
