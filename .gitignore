@@ -47,6 +47,9 @@ sysinfo.txt
 *.apk
 *.unitypackage
 
+# Keep embedded Vive package payloads
+!Packages/com.htc.upm.vive.openxr/**/*.unitypackage
+
 # macOS
 .DS_Store
 .project
