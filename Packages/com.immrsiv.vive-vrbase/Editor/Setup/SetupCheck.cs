@@ -26,9 +26,9 @@ namespace Immrsiv.VRBase.Editor
             new AndroidPlayerCheck(),
             new XRLoaderCheck(),
             new OpenXRFeaturesCheck(),
-            // Populated by Task 9, in fix order:
-            // new URPSettingsCheck(),
-            // new BuildTargetCheck(),
+            new XRValidationCheck(),
+            new URPSettingsCheck(),
+            new BuildTargetCheck(),
         };
     }
 }

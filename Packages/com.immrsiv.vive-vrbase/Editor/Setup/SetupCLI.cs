@@ -30,7 +30,8 @@ namespace Immrsiv.VRBase.Editor
             {
                 bool ok;
                 try { ok = check.Evaluate(out _); } catch { ok = false; }
-                if (ok || check.IsAdvisory) continue;
+                if (ok) continue;
+                if (check is BuildTargetCheck) continue; // interactive only
                 Debug.Log($"[SetupCheck] fixing: {check.Label}");
                 try { check.Fix(); }
                 catch (System.Exception e) { Debug.LogError($"[SetupCheck] fix failed: {check.Label}: {e}"); }
