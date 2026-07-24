@@ -4,6 +4,10 @@
   "displayName": "Immrsiv Vive VR Base",
   "description": "Internal VR base template: XR package prerequisites, ready-made VR prefabs (Environment, Grabbable, ViveRig) and a project setup window for Vive OpenXR development.",
   "unity": "6000.3",
+  "author": {
+    "name": "Eugene",
+    "url": "https://github.com/LDRSG/VRBaseTemplate"
+  },
   "dependencies": {
     "com.unity.xr.management": "4.5.4",
     "com.unity.xr.interaction.toolkit": "3.3.2",
