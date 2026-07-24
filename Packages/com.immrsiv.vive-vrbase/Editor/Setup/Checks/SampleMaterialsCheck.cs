@@ -3,7 +3,9 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using UnityEditor;
+using UnityEditor.PackageManager;
 using UnityEditor.PackageManager.UI;
+using PackageInfo = UnityEditor.PackageManager.PackageInfo;
 
 namespace Immrsiv.VRBase.Editor
 {
@@ -40,19 +42,65 @@ namespace Immrsiv.VRBase.Editor
             return result;
         }
 
+        /// <summary>True when the INSTALLED Vive package's own Samples~ still contains
+        /// Standard-shader materials — re-importing from it would be futile. Happens
+        /// when the Vive git entry is lock-pinned to a commit older than the
+        /// URP-converted samples while com.immrsiv.vive-vrbase was updated.</summary>
+        static bool ViveSourceIsStale()
+        {
+            var info = PackageInfo.FindForAssetPath("Packages/com.htc.upm.vive.openxr/package.json");
+            if (info == null) return false;
+            var samplesRoot = Path.Combine(info.resolvedPath, "Samples~");
+            if (!Directory.Exists(samplesRoot)) return false;
+            foreach (var file in Directory.EnumerateFiles(samplesRoot, "*.mat", SearchOption.AllDirectories))
+                if (BuiltInStandard.IsMatch(File.ReadAllText(file)))
+                    return true;
+            return false;
+        }
+
         public override bool Evaluate(out string details)
         {
             var offending = OffendingMaterials();
-            details = offending.Count == 0
-                ? "No imported sample material uses a built-in Standard shader."
-                : $"{offending.Count} material(s) use the built-in Standard shader (renders pink in URP), e.g. " +
-                  string.Join(", ", offending.Take(3).Select(Path.GetFileName)) +
-                  ". Fix re-imports the affected samples with URP-converted materials.";
-            return offending.Count == 0;
+            if (offending.Count == 0)
+            {
+                details = "No imported sample material uses a built-in Standard shader.";
+                return true;
+            }
+            details = $"{offending.Count} material(s) use the built-in Standard shader (renders pink in URP), e.g. " +
+                      string.Join(", ", offending.Take(3).Select(Path.GetFileName)) + ". " +
+                      (ViveSourceIsStale()
+                          ? "The installed VIVE OpenXR package itself is outdated — Fix updates it first; run Fix All again after the reload."
+                          : "Fix re-imports the affected samples with URP-converted materials.");
+            return false;
         }
 
         public override void Fix()
         {
+            if (ViveSourceIsStale())
+            {
+                // Re-importing from a stale package would copy the same Standard
+                // materials back. Re-add the Vive entry to re-resolve it to the
+                // latest commit of the internal copy, then let the next Fix All
+                // pass do the re-import.
+                var manifest = File.ReadAllText("Packages/manifest.json");
+                var entry = Regex.Match(manifest,
+                    "\"com\\.htc\\.upm\\.vive\\.openxr\"\\s*:\\s*\"([^\"]+)\"");
+                if (entry.Success)
+                {
+                    UnityEngine.Debug.Log(
+                        "[VR Base Setup] The installed VIVE OpenXR copy predates the URP-converted " +
+                        "samples — updating it now. Run Fix All again after the reload.");
+                    Client.Add(entry.Groups[1].Value);
+                }
+                else
+                {
+                    UnityEngine.Debug.LogError(
+                        "[VR Base Setup] The installed VIVE OpenXR package contains outdated sample " +
+                        "materials but has no manifest entry to refresh (embedded copy?). Update the " +
+                        "com.htc.upm.vive.openxr folder from the template repository, then run Fix again.");
+                }
+                return;
+            }
             // Path form: Assets/Samples/<package display name>/<version>/<sample display name>/...
             var affectedSamples = new HashSet<string>();
             foreach (var path in OffendingMaterials())

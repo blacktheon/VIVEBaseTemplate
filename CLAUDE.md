@@ -70,4 +70,10 @@ Quirks:
 - Per-machine settings (Build Settings texture compression =
   `EditorUserBuildSettings.androidBuildSubtarget`) can't ship via the repo —
   they are enforced by `AndroidPlayerCheck` on each machine instead.
+- UPM lock-pins EACH git package to its own commit hash: updating
+  com.immrsiv.vive-vrbase does NOT update com.htc.upm.vive.openxr even though
+  they share the repo. Fixes shipped inside the frozen Vive copy therefore
+  need a Vive-entry re-resolve on consumer machines — `SampleMaterialsCheck.Fix`
+  self-heals by re-adding the Vive manifest entry when the installed copy's
+  `Samples~` still contains Standard-shader materials.
 - Commit messages end with: `Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>`.
