@@ -1,0 +1,236 @@
+# Review package: 0dd57ab..5a04fa7
+
+## Commits
+5a04fa7 Add XR loader and OpenXR feature setup checks
+
+## Files changed
+ .../Editor/Setup/Checks/OpenXRFeaturesCheck.cs     | 87 ++++++++++++++++++++++
+ .../Setup/Checks/OpenXRFeaturesCheck.cs.meta       |  2 +
+ .../Editor/Setup/Checks/XRLoaderCheck.cs           | 79 ++++++++++++++++++++
+ .../Editor/Setup/Checks/XRLoaderCheck.cs.meta      |  2 +
+ .../Editor/Setup/SetupCheck.cs                     |  6 +-
+ 5 files changed, 173 insertions(+), 3 deletions(-)
+
+## Diff
+diff --git a/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/OpenXRFeaturesCheck.cs b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/OpenXRFeaturesCheck.cs
+new file mode 100644
+index 0000000..6b3fb80
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/OpenXRFeaturesCheck.cs
+@@ -0,0 +1,87 @@
++using System.Collections.Generic;
++using System.Linq;
++using UnityEditor;
++using UnityEditor.XR.OpenXR.Features;
++using UnityEngine.XR.OpenXR;
++using UnityEngine.XR.OpenXR.Features;
++
++namespace Immrsiv.VRBase.Editor
++{
++    public class OpenXRFeaturesCheck : SetupCheck
++    {
++        // Feature class names captured from this template project's OpenXR settings.
++        static readonly Dictionary<BuildTargetGroup, string[]> Expected = new()
++        {
++            [BuildTargetGroup.Android] = new[]
++            {
++                "ViveHandTracking", "HandInteractionProfile",
++                "VIVEFocus3Feature", "VIVEFocus3Profile",
++            },
++            [BuildTargetGroup.Standalone] = new[]
++            {
++                "ViveHandTracking", "HandInteractionProfile",
++                "VIVEFocus3Profile", "VIVECosmosProfile",
++            },
++        };
++
++        public override string Label =>
++            "OpenXR: Single Pass Instanced + Vive hand tracking / Focus 3 / Cosmos features";
++
++        static IEnumerable<(BuildTargetGroup group, OpenXRFeature feature)> MissingFeatures()
++        {
++            foreach (var (group, names) in Expected.Select(kv => (kv.Key, kv.Value)))
++            {
++                FeatureHelpers.RefreshFeatures(group);
++                var settings = OpenXRSettings.GetSettingsForBuildTargetGroup(group);
++                if (settings == null) continue;
++                var features = settings.GetFeatures();
++                foreach (var name in names)
++                {
++                    var feature = features.FirstOrDefault(f => f != null && f.GetType().Name == name);
++                    if (feature != null && !feature.enabled)
++                        yield return (group, feature);
++                }
++            }
++        }
++
++        static IEnumerable<BuildTargetGroup> WrongRenderMode()
++        {
++            foreach (var group in Expected.Keys)
++            {
++                var settings = OpenXRSettings.GetSettingsForBuildTargetGroup(group);
++                // Single Pass Instanced on PC, shown as Multi-view on Android — same enum value.
++                if (settings != null &&
++                    settings.renderMode != OpenXRSettings.RenderMode.SinglePassInstanced)
++                    yield return group;
++            }
++        }
++
++        public override bool Evaluate(out string details)
++        {
++            var problems = MissingFeatures()
++                .Select(m => $"{m.group}:{m.feature.GetType().Name} disabled")
++                .Concat(WrongRenderMode().Select(g => $"{g}: render mode not Single Pass Instanced"))
++                .ToList();
++            details = problems.Count == 0
++                ? "Render mode Single Pass Instanced; all expected OpenXR features enabled."
++                : string.Join(", ", problems);
++            return problems.Count == 0;
++        }
++
++        public override void Fix()
++        {
++            foreach (var (group, feature) in MissingFeatures().ToList())
++            {
++                feature.enabled = true;
++                EditorUtility.SetDirty(feature);
++            }
++            foreach (var group in WrongRenderMode().ToList())
++            {
++                var settings = OpenXRSettings.GetSettingsForBuildTargetGroup(group);
++                settings.renderMode = OpenXRSettings.RenderMode.SinglePassInstanced;
++                EditorUtility.SetDirty(settings);
++            }
++            AssetDatabase.SaveAssets();
++        }
++    }
++}
+diff --git a/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/OpenXRFeaturesCheck.cs.meta b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/OpenXRFeaturesCheck.cs.meta
+new file mode 100644
+index 0000000..d290351
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/OpenXRFeaturesCheck.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 39ef629a730826f48b2001dad6a6cca2
+\ No newline at end of file
+diff --git a/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/XRLoaderCheck.cs b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/XRLoaderCheck.cs
+new file mode 100644
+index 0000000..680c937
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/XRLoaderCheck.cs
+@@ -0,0 +1,79 @@
++using System.Collections.Generic;
++using System.Linq;
++using UnityEditor;
++using UnityEditor.XR.Management;
++using UnityEditor.XR.Management.Metadata;
++using UnityEngine;
++using UnityEngine.XR.Management;
++
++namespace Immrsiv.VRBase.Editor
++{
++    public class XRLoaderCheck : SetupCheck
++    {
++        const string OpenXRLoaderType = "UnityEngine.XR.OpenXR.OpenXRLoader";
++        static readonly BuildTargetGroup[] Groups =
++            { BuildTargetGroup.Standalone, BuildTargetGroup.Android };
++
++        public override string Label => "XR Plug-in Management: OpenXR enabled (Standalone + Android)";
++
++        public override bool Evaluate(out string details)
++        {
++            var missing = new List<string>();
++            foreach (var group in Groups)
++            {
++                var settings = XRGeneralSettingsPerBuildTarget.XRGeneralSettingsForBuildTarget(group);
++                bool ok = settings != null && settings.Manager != null &&
++                          settings.Manager.activeLoaders.Any(l =>
++                              l != null && l.GetType().FullName == OpenXRLoaderType);
++                if (!ok) missing.Add(group.ToString());
++            }
++            details = missing.Count == 0
++                ? "OpenXR loader active for Standalone and Android."
++                : "OpenXR loader missing for: " + string.Join(", ", missing);
++            return missing.Count == 0;
++        }
++
++        public override void Fix()
++        {
++            var perBuildTarget = GetOrCreatePerBuildTargetSettings();
++            foreach (var group in Groups)
++            {
++                var settings = perBuildTarget.SettingsForBuildTarget(group);
++                if (settings == null)
++                {
++                    settings = ScriptableObject.CreateInstance<XRGeneralSettings>();
++                    settings.name = $"{group} Settings";
++                    AssetDatabase.AddObjectToAsset(settings,
++                        AssetDatabase.GetAssetPath(perBuildTarget));
++                    perBuildTarget.SetSettingsForBuildTarget(group, settings);
++                }
++                if (settings.Manager == null)
++                {
++                    var manager = ScriptableObject.CreateInstance<XRManagerSettings>();
++                    manager.name = $"{group} Providers";
++                    AssetDatabase.AddObjectToAsset(manager,
++                        AssetDatabase.GetAssetPath(perBuildTarget));
++                    settings.AssignedSettings = manager;
++                }
++                XRPackageMetadataStore.AssignLoader(settings.Manager, OpenXRLoaderType, group);
++                EditorUtility.SetDirty(settings);
++            }
++            AssetDatabase.SaveAssets();
++        }
++
++        static XRGeneralSettingsPerBuildTarget GetOrCreatePerBuildTargetSettings()
++        {
++            EditorBuildSettings.TryGetConfigObject(XRGeneralSettings.k_SettingsKey,
++                out XRGeneralSettingsPerBuildTarget perBuildTarget);
++            if (perBuildTarget != null) return perBuildTarget;
++
++            perBuildTarget = ScriptableObject.CreateInstance<XRGeneralSettingsPerBuildTarget>();
++            if (!AssetDatabase.IsValidFolder("Assets/XR"))
++                AssetDatabase.CreateFolder("Assets", "XR");
++            AssetDatabase.CreateAsset(perBuildTarget, "Assets/XR/XRGeneralSettingsPerBuildTarget.asset");
++            EditorBuildSettings.AddConfigObject(XRGeneralSettings.k_SettingsKey,
++                perBuildTarget, true);
++            return perBuildTarget;
++        }
++    }
++}
+diff --git a/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/XRLoaderCheck.cs.meta b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/XRLoaderCheck.cs.meta
+new file mode 100644
+index 0000000..6e593a7
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/XRLoaderCheck.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 9072d2da4e45ee64981b1f13838b2680
+\ No newline at end of file
+diff --git a/Packages/com.immrsiv.vive-vrbase/Editor/Setup/SetupCheck.cs b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/SetupCheck.cs
+index 15ebcda..e6f4f58 100644
+--- a/Packages/com.immrsiv.vive-vrbase/Editor/Setup/SetupCheck.cs
++++ b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/SetupCheck.cs
+@@ -17,18 +17,18 @@ namespace Immrsiv.VRBase.Editor
+     public static class SetupCheckRegistry
+     {
+         public static List<SetupCheck> CreateAll() => new List<SetupCheck>
+         {
+             new ViveDependencyCheck(),
+             new SamplesImportedCheck(),
+             new ColorSpaceCheck(),
+             new InputHandlerCheck(),
+             new CompanyNameCheck(),
+             new AndroidPlayerCheck(),
+-            // Populated by Tasks 8-9, in fix order:
+-            // new XRLoaderCheck(),
+-            // new OpenXRFeaturesCheck(),
++            new XRLoaderCheck(),
++            new OpenXRFeaturesCheck(),
++            // Populated by Task 9, in fix order:
+             // new URPSettingsCheck(),
+             // new BuildTargetCheck(),
+         };
+     }
+ }

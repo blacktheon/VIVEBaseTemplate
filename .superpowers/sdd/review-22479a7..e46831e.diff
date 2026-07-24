@@ -1,0 +1,291 @@
+# Review package: 22479a7..e46831e
+
+## Commits
+e46831e Add color space, input handler, company name and Android player setup checks
+
+## Files changed
+ .../Editor/Setup/Checks.meta                       |  8 ++
+ .../Editor/Setup/Checks/AndroidPlayerCheck.cs      | 96 ++++++++++++++++++++++
+ .../Editor/Setup/Checks/AndroidPlayerCheck.cs.meta |  2 +
+ .../Editor/Setup/Checks/ColorSpaceCheck.cs         | 18 ++++
+ .../Editor/Setup/Checks/ColorSpaceCheck.cs.meta    |  2 +
+ .../Editor/Setup/Checks/CompanyNameCheck.cs        | 18 ++++
+ .../Editor/Setup/Checks/CompanyNameCheck.cs.meta   |  2 +
+ .../Editor/Setup/Checks/InputHandlerCheck.cs       | 33 ++++++++
+ .../Editor/Setup/Checks/InputHandlerCheck.cs.meta  |  2 +
+ .../Editor/Setup/SetupCheck.cs                     |  9 +-
+ 10 files changed, 186 insertions(+), 4 deletions(-)
+
+## Diff
+diff --git a/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks.meta b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks.meta
+new file mode 100644
+index 0000000..689bf9f
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks.meta
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: 83e48d1bdf8389247b71a24903b7b175
++folderAsset: yes
++DefaultImporter:
++  externalObjects: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/AndroidPlayerCheck.cs b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/AndroidPlayerCheck.cs
+new file mode 100644
+index 0000000..13faeb8
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/AndroidPlayerCheck.cs
+@@ -0,0 +1,96 @@
++using System.Collections.Generic;
++using System.Linq;
++using UnityEditor;
++using UnityEditor.Build;
++using UnityEngine;
++using UnityEngine.Rendering;
++
++namespace Immrsiv.VRBase.Editor
++{
++    public class AndroidPlayerCheck : SetupCheck
++    {
++        public override string Label =>
++            "Android player: minSdk 29, ARM64, IL2CPP, GLES3 (no Vulkan), ASTC, Landscape Left";
++
++        static SerializedProperty OverrideAppIdProp(out SerializedObject so)
++        {
++            var asset = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset").First();
++            so = new SerializedObject(asset);
++            return so.FindProperty("overrideDefaultApplicationIdentifier");
++        }
++
++        public override bool Evaluate(out string details)
++        {
++            var issues = new List<string>();
++            if ((int)PlayerSettings.Android.minSdkVersion < 29)
++                issues.Add($"minSdk {(int)PlayerSettings.Android.minSdkVersion} (want 29)");
++            if (PlayerSettings.Android.targetArchitectures != AndroidArchitecture.ARM64)
++                issues.Add($"architectures {PlayerSettings.Android.targetArchitectures} (want ARM64)");
++            if (PlayerSettings.GetScriptingBackend(NamedBuildTarget.Android) != ScriptingImplementation.IL2CPP)
++                issues.Add("scripting backend not IL2CPP");
++            var apis = PlayerSettings.GetGraphicsAPIs(BuildTarget.Android);
++            if (PlayerSettings.GetUseDefaultGraphicsAPIs(BuildTarget.Android) ||
++                apis.Length != 1 || apis[0] != GraphicsDeviceType.OpenGLES3)
++                issues.Add("graphics APIs not exactly [OpenGLES3] (remove Vulkan)");
++            if (PlayerSettings.defaultInterfaceOrientation != UIOrientation.LandscapeLeft)
++                issues.Add($"orientation {PlayerSettings.defaultInterfaceOrientation} (want LandscapeLeft)");
++            if (OverrideAppIdProp(out _).boolValue)
++                issues.Add("'Override default package name' is checked (want unchecked)");
++
++            // Check ASTC texture compression via SerializedObject fallback
++            // (PlayerSettings.Android.textureCompressionFormats may not exist in all Unity 6 builds)
++            bool astcOk = false;
++            try
++            {
++                var formats = PlayerSettings.Android.textureCompressionFormats;
++                astcOk = formats.Length == 1 && formats[0] == TextureCompressionFormat.ASTC;
++                if (!astcOk)
++                    issues.Add("texture compression not exactly [ASTC]");
++            }
++            catch
++            {
++                // Fallback: read m_BuildTargetDefaultTextureCompressionFormat via SerializedObject
++                // value 3 = ASTC
++                var asset2 = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset").First();
++                var so2 = new SerializedObject(asset2);
++                var comprProp = so2.FindProperty("m_BuildTargetDefaultTextureCompressionFormat");
++                if (comprProp != null && comprProp.intValue == 3)
++                    astcOk = true;
++                else
++                    issues.Add("texture compression not exactly [ASTC] (SerializedObject fallback)");
++            }
++
++            details = issues.Count == 0 ? "All Android player settings match."
++                                        : "Wrong: " + string.Join("; ", issues);
++            return issues.Count == 0;
++        }
++
++        public override void Fix()
++        {
++            PlayerSettings.Android.minSdkVersion = (AndroidSdkVersions)29;
++            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
++            PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
++            PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
++            PlayerSettings.SetGraphicsAPIs(BuildTarget.Android,
++                new[] { GraphicsDeviceType.OpenGLES3 });
++            PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
++            var prop = OverrideAppIdProp(out var so);
++            prop.boolValue = false;
++            so.ApplyModifiedProperties();
++            try
++            {
++                PlayerSettings.Android.textureCompressionFormats =
++                    new[] { TextureCompressionFormat.ASTC };
++            }
++            catch
++            {
++                // Fallback: write via SerializedObject (value 3 = ASTC)
++                var asset2 = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset").First();
++                var so2 = new SerializedObject(asset2);
++                var comprProp = so2.FindProperty("m_BuildTargetDefaultTextureCompressionFormat");
++                if (comprProp != null) { comprProp.intValue = 3; so2.ApplyModifiedProperties(); }
++            }
++            AssetDatabase.SaveAssets();
++        }
++    }
++}
+diff --git a/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/AndroidPlayerCheck.cs.meta b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/AndroidPlayerCheck.cs.meta
+new file mode 100644
+index 0000000..a2aa54e
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/AndroidPlayerCheck.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 9c4d8cf89c631364a9903afd82abb1bc
+\ No newline at end of file
+diff --git a/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/ColorSpaceCheck.cs b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/ColorSpaceCheck.cs
+new file mode 100644
+index 0000000..be62110
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/ColorSpaceCheck.cs
+@@ -0,0 +1,18 @@
++using UnityEditor;
++using UnityEngine;
++
++namespace Immrsiv.VRBase.Editor
++{
++    public class ColorSpaceCheck : SetupCheck
++    {
++        public override string Label => "Color space: Linear";
++
++        public override bool Evaluate(out string details)
++        {
++            details = $"Current: {PlayerSettings.colorSpace}, expected: Linear";
++            return PlayerSettings.colorSpace == ColorSpace.Linear;
++        }
++
++        public override void Fix() => PlayerSettings.colorSpace = ColorSpace.Linear;
++    }
++}
+diff --git a/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/ColorSpaceCheck.cs.meta b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/ColorSpaceCheck.cs.meta
+new file mode 100644
+index 0000000..b4120f6
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/ColorSpaceCheck.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: d6dace457ae3f53478a10bebe313ada1
+\ No newline at end of file
+diff --git a/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/CompanyNameCheck.cs b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/CompanyNameCheck.cs
+new file mode 100644
+index 0000000..007dece
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/CompanyNameCheck.cs
+@@ -0,0 +1,18 @@
++using UnityEditor;
++
++namespace Immrsiv.VRBase.Editor
++{
++    public class CompanyNameCheck : SetupCheck
++    {
++        public override string Label => "Company name: Immrsiv";
++
++        public override bool Evaluate(out string details)
++        {
++            details = $"Current: '{PlayerSettings.companyName}', expected: 'Immrsiv'. " +
++                      "(Product name is per-project and not enforced.)";
++            return PlayerSettings.companyName == "Immrsiv";
++        }
++
++        public override void Fix() => PlayerSettings.companyName = "Immrsiv";
++    }
++}
+diff --git a/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/CompanyNameCheck.cs.meta b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/CompanyNameCheck.cs.meta
+new file mode 100644
+index 0000000..064ca5b
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/CompanyNameCheck.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 8e3acd161010ec542955be0062ef80b9
+\ No newline at end of file
+diff --git a/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/InputHandlerCheck.cs b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/InputHandlerCheck.cs
+new file mode 100644
+index 0000000..b3c78ce
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/InputHandlerCheck.cs
+@@ -0,0 +1,33 @@
++using System.Linq;
++using UnityEditor;
++
++namespace Immrsiv.VRBase.Editor
++{
++    public class InputHandlerCheck : SetupCheck
++    {
++        public override string Label => "Active input handling: Input System Package (new)";
++
++        // 0 = Input Manager (old), 1 = Input System (new), 2 = Both
++        static SerializedProperty GetProp(out SerializedObject so)
++        {
++            var asset = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset").First();
++            so = new SerializedObject(asset);
++            return so.FindProperty("activeInputHandler");
++        }
++
++        public override bool Evaluate(out string details)
++        {
++            var prop = GetProp(out _);
++            details = $"Current: {prop.intValue} (0=old, 1=new, 2=both), expected: 1. Changing this requires an editor restart.";
++            return prop.intValue == 1;
++        }
++
++        public override void Fix()
++        {
++            var prop = GetProp(out var so);
++            prop.intValue = 1;
++            so.ApplyModifiedProperties();
++            AssetDatabase.SaveAssets();
++        }
++    }
++}
+diff --git a/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/InputHandlerCheck.cs.meta b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/InputHandlerCheck.cs.meta
+new file mode 100644
+index 0000000..c0d837e
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/InputHandlerCheck.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 32cb0c2edaf1dc6419b9d962d0aa6399
+\ No newline at end of file
+diff --git a/Packages/com.immrsiv.vive-vrbase/Editor/Setup/SetupCheck.cs b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/SetupCheck.cs
+index 5b2ae16..d1fceec 100644
+--- a/Packages/com.immrsiv.vive-vrbase/Editor/Setup/SetupCheck.cs
++++ b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/SetupCheck.cs
+@@ -11,23 +11,24 @@ namespace Immrsiv.VRBase.Editor
+         /// <summary>Returns true when the project already satisfies the requirement.
+         /// details always describes current vs expected state.</summary>
+         public abstract bool Evaluate(out string details);
+         public abstract void Fix();
+     }
+ 
+     public static class SetupCheckRegistry
+     {
+         public static List<SetupCheck> CreateAll() => new List<SetupCheck>
+         {
+-            // Populated by Tasks 6-9, in fix order:
++            new ColorSpaceCheck(),
++            new InputHandlerCheck(),
++            new CompanyNameCheck(),
++            new AndroidPlayerCheck(),
++            // Populated by Tasks 7-9, in fix order:
+             // new ViveDependencyCheck(),
+             // new SamplesImportedCheck(),
+-            // new ColorSpaceCheck(),
+-            // new InputHandlerCheck(),
+-            // new AndroidPlayerCheck(),
+             // new XRLoaderCheck(),
+             // new OpenXRFeaturesCheck(),
+             // new URPSettingsCheck(),
+             // new BuildTargetCheck(),
+         };
+     }
+ }

@@ -1,0 +1,459 @@
+# Review package: 5a04fa7..57d9398
+
+## Commits
+57d9398 Add URP, XR validation and build target checks; complete setup registry
+
+## Files changed
+ .../Editor/Setup/Checks/BuildTargetCheck.cs        | 28 +++++++
+ .../Editor/Setup/Checks/BuildTargetCheck.cs.meta   |  2 +
+ .../Editor/Setup/Checks/URPSettingsCheck.cs        | 88 +++++++++++++++++++++
+ .../Editor/Setup/Checks/URPSettingsCheck.cs.meta   |  2 +
+ .../Editor/Setup/Checks/XRValidationCheck.cs       | 90 ++++++++++++++++++++++
+ .../Editor/Setup/Checks/XRValidationCheck.cs.meta  |  2 +
+ .../Editor/Setup/SetupCLI.cs                       |  3 +-
+ .../Editor/Setup/SetupCheck.cs                     |  6 +-
+ ProjectSettings/GraphicsSettings.asset             |  4 +-
+ ProjectSettings/QualitySettings.asset              |  6 +-
+ 10 files changed, 224 insertions(+), 7 deletions(-)
+
+## Diff
+diff --git a/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/BuildTargetCheck.cs b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/BuildTargetCheck.cs
+new file mode 100644
+index 0000000..8c1908e
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/BuildTargetCheck.cs
+@@ -0,0 +1,28 @@
++using UnityEditor;
++
++namespace Immrsiv.VRBase.Editor
++{
++    public class BuildTargetCheck : SetupCheck
++    {
++        public override string Label => "Active build target: Android (Vive Focus)";
++        public override bool IsAdvisory => true;
++
++        public override bool Evaluate(out string details)
++        {
++            var current = EditorUserBuildSettings.activeBuildTarget;
++            details = $"Current: {current}. Suggested: Android (deploys to the headset). " +
++                      "Switching reimports assets and may take a while.";
++            return current == BuildTarget.Android;
++        }
++
++        public override void Fix()
++        {
++            if (!EditorUtility.DisplayDialog("Switch build target",
++                    "Switch the active build target to Android now? This can take several minutes.",
++                    "Switch", "Not now"))
++                return;
++            EditorUserBuildSettings.SwitchActiveBuildTargetAsync(
++                BuildTargetGroup.Android, BuildTarget.Android);
++        }
++    }
++}
+diff --git a/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/BuildTargetCheck.cs.meta b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/BuildTargetCheck.cs.meta
+new file mode 100644
+index 0000000..57f4dd1
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/BuildTargetCheck.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: bae3d8a3c56c43c40ab9fa0ee1663382
+\ No newline at end of file
+diff --git a/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/URPSettingsCheck.cs b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/URPSettingsCheck.cs
+new file mode 100644
+index 0000000..34709f5
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/URPSettingsCheck.cs
+@@ -0,0 +1,88 @@
++using System.Collections.Generic;
++using System.Linq;
++using UnityEditor;
++using UnityEditor.PackageManager.UI;
++using UnityEngine;
++using UnityEngine.Rendering;
++
++namespace Immrsiv.VRBase.Editor
++{
++    /// <summary>Ensures the VR-tuned URP assets are the project's pipelines:
++    /// default = PC_RPAsset; each quality level gets Mobile_RPAsset if its name
++    /// suggests a low tier (mobile/performant), else PC_RPAsset.</summary>
++    public class URPSettingsCheck : SetupCheck
++    {
++        const string PCGuid = "4b83569d67af61e458304325a23e5dfd";
++        const string MobileGuid = "5e6cbd92db86f4b18aec3ed561671858";
++
++        public override string Label => "URP: VR pipeline assets assigned (PC + Mobile)";
++
++        static RenderPipelineAsset Load(string guid) =>
++            AssetDatabase.LoadAssetAtPath<RenderPipelineAsset>(
++                AssetDatabase.GUIDToAssetPath(guid));
++
++        static bool IsMobileLevel(string levelName)
++        {
++            var n = levelName.ToLowerInvariant();
++            return n.Contains("mobile") || n.Contains("performant") || n.Contains("low");
++        }
++
++        public override bool Evaluate(out string details)
++        {
++            var pc = Load(PCGuid);
++            var mobile = Load(MobileGuid);
++            if (pc == null || mobile == null)
++            {
++                details = "VR Project Settings sample not imported (pipeline assets not found in project).";
++                return false;
++            }
++            var issues = new List<string>();
++            if (GraphicsSettings.defaultRenderPipeline != pc)
++                issues.Add("default render pipeline is not PC_RPAsset");
++            var names = QualitySettings.names;
++            int saved = QualitySettings.GetQualityLevel();
++            for (int i = 0; i < names.Length; i++)
++            {
++                QualitySettings.SetQualityLevel(i, false);
++                var expected = IsMobileLevel(names[i]) ? mobile : pc;
++                if (QualitySettings.renderPipeline != expected)
++                    issues.Add($"quality '{names[i]}' pipeline mismatch");
++            }
++            QualitySettings.SetQualityLevel(saved, false);
++            details = issues.Count == 0 ? "URP assets assigned on all quality levels."
++                                        : string.Join("; ", issues);
++            return issues.Count == 0;
++        }
++
++        public override void Fix()
++        {
++            if (Load(PCGuid) == null)
++            {
++                var sample = Sample.FindByPackage("com.immrsiv.vive-vrbase", null)
++                    .FirstOrDefault(s => s.displayName == "VR Project Settings");
++                if (sample.displayName == "VR Project Settings" && !sample.isImported)
++                {
++                    sample.Import();
++                    AssetDatabase.Refresh();
++                }
++            }
++            var pc = Load(PCGuid);
++            var mobile = Load(MobileGuid);
++            if (pc == null || mobile == null)
++            {
++                Debug.LogError("[VR Base Setup] Could not import VR Project Settings sample.");
++                return;
++            }
++            GraphicsSettings.defaultRenderPipeline = pc;
++            var names = QualitySettings.names;
++            int saved = QualitySettings.GetQualityLevel();
++            for (int i = 0; i < names.Length; i++)
++            {
++                QualitySettings.SetQualityLevel(i, false);
++                QualitySettings.renderPipeline = IsMobileLevel(names[i]) ? mobile : pc;
++            }
++            QualitySettings.SetQualityLevel(saved, false);
++            AssetDatabase.SaveAssets();
++        }
++    }
++}
+diff --git a/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/URPSettingsCheck.cs.meta b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/URPSettingsCheck.cs.meta
+new file mode 100644
+index 0000000..67f2a1f
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/URPSettingsCheck.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 8f81f0d003250a14d9e5bbeb35d3d166
+\ No newline at end of file
+diff --git a/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/XRValidationCheck.cs b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/XRValidationCheck.cs
+new file mode 100644
+index 0000000..1133901
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/XRValidationCheck.cs
+@@ -0,0 +1,90 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using System.Reflection;
++using Unity.XR.CoreUtils.Editor;
++using UnityEditor;
++using UnityEngine;
++
++namespace Immrsiv.VRBase.Editor
++{
++    /// <summary>Mirrors the user's "XR Project Validation - Fix All" step. Advisory:
++    /// some rules depend on transient editor state, so it warns rather than fails.
++    /// Fix runs every automatic fix, then opens the Project Validation page if
++    /// anything non-automatic remains.
++    ///
++    /// API note: BuildValidator.GetCurrentValidationIssues is internal in the installed
++    /// com.unity.xr.core-utils version (a8b900321199). We access it via reflection as an
++    /// adaptation documented in task-9-report.md.</summary>
++    public class XRValidationCheck : SetupCheck
++    {
++        static readonly BuildTargetGroup[] Groups =
++            { BuildTargetGroup.Standalone, BuildTargetGroup.Android };
++
++        public override string Label => "XR Project Validation: no outstanding issues";
++        public override bool IsAdvisory => true;
++
++        // Cached reflection lookup for BuildValidator.GetCurrentValidationIssues(HashSet<BuildValidationRule>, BuildTargetGroup)
++        static MethodInfo s_GetIssuesMethod;
++
++        static MethodInfo GetIssuesMethod()
++        {
++            if (s_GetIssuesMethod != null) return s_GetIssuesMethod;
++            s_GetIssuesMethod = typeof(BuildValidator).GetMethod(
++                "GetCurrentValidationIssues",
++                BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public,
++                null,
++                new[] { typeof(HashSet<BuildValidationRule>), typeof(BuildTargetGroup) },
++                null);
++            return s_GetIssuesMethod;
++        }
++
++        static void GetCurrentValidationIssues(HashSet<BuildValidationRule> failures, BuildTargetGroup group)
++        {
++            var method = GetIssuesMethod();
++            if (method == null)
++            {
++                Debug.LogWarning("[VR Base Setup] BuildValidator.GetCurrentValidationIssues not found via reflection; XR validation skipped.");
++                return;
++            }
++            method.Invoke(null, new object[] { failures, group });
++        }
++
++        static List<(BuildTargetGroup group, BuildValidationRule rule)> Failures()
++        {
++            var result = new List<(BuildTargetGroup, BuildValidationRule)>();
++            var failures = new HashSet<BuildValidationRule>();
++            foreach (var group in Groups)
++            {
++                failures.Clear();
++                GetCurrentValidationIssues(failures, group);
++                result.AddRange(failures.Select(f => (group, f)));
++            }
++            return result;
++        }
++
++        public override bool Evaluate(out string details)
++        {
++            var failures = Failures();
++            details = failures.Count == 0
++                ? "No outstanding XR validation issues."
++                : $"{failures.Count} issue(s): " +
++                  string.Join("; ", failures.Take(3).Select(f => f.rule.Message)) +
++                  (failures.Count > 3 ? "; …" : "");
++            return failures.Count == 0;
++        }
++
++        public override void Fix()
++        {
++            int remaining = 0;
++            foreach (var (_, rule) in Failures())
++            {
++                if (rule.FixIt != null && rule.FixItAutomatic) rule.FixIt();
++                else remaining++;
++            }
++            AssetDatabase.SaveAssets();
++            if (remaining > 0 && !UnityEngine.Application.isBatchMode)
++                SettingsService.OpenProjectSettings("Project/XR Plug-in Management/Project Validation");
++        }
++    }
++}
+diff --git a/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/XRValidationCheck.cs.meta b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/XRValidationCheck.cs.meta
+new file mode 100644
+index 0000000..3a02d88
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/XRValidationCheck.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 16a6da16d14ed9e4dab06e69ac98ba24
+\ No newline at end of file
+diff --git a/Packages/com.immrsiv.vive-vrbase/Editor/Setup/SetupCLI.cs b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/SetupCLI.cs
+index 3cb89b2..d129e72 100644
+--- a/Packages/com.immrsiv.vive-vrbase/Editor/Setup/SetupCLI.cs
++++ b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/SetupCLI.cs
+@@ -23,20 +23,21 @@ namespace Immrsiv.VRBase.Editor
+             Debug.Log($"[SetupCheck] done, {failures} failure(s).");
+             EditorApplication.Exit(failures == 0 ? 0 : 1);
+         }
+ 
+         public static void FixAll()
+         {
+             foreach (var check in SetupCheckRegistry.CreateAll())
+             {
+                 bool ok;
+                 try { ok = check.Evaluate(out _); } catch { ok = false; }
+-                if (ok || check.IsAdvisory) continue;
++                if (ok) continue;
++                if (check is BuildTargetCheck) continue; // interactive only
+                 Debug.Log($"[SetupCheck] fixing: {check.Label}");
+                 try { check.Fix(); }
+                 catch (System.Exception e) { Debug.LogError($"[SetupCheck] fix failed: {check.Label}: {e}"); }
+             }
+             AssetDatabase.SaveAssets();
+             EditorApplication.Exit(0);
+         }
+     }
+ }
+diff --git a/Packages/com.immrsiv.vive-vrbase/Editor/Setup/SetupCheck.cs b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/SetupCheck.cs
+index e6f4f58..52a4dee 100644
+--- a/Packages/com.immrsiv.vive-vrbase/Editor/Setup/SetupCheck.cs
++++ b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/SetupCheck.cs
+@@ -19,16 +19,16 @@ namespace Immrsiv.VRBase.Editor
+         public static List<SetupCheck> CreateAll() => new List<SetupCheck>
+         {
+             new ViveDependencyCheck(),
+             new SamplesImportedCheck(),
+             new ColorSpaceCheck(),
+             new InputHandlerCheck(),
+             new CompanyNameCheck(),
+             new AndroidPlayerCheck(),
+             new XRLoaderCheck(),
+             new OpenXRFeaturesCheck(),
+-            // Populated by Task 9, in fix order:
+-            // new URPSettingsCheck(),
+-            // new BuildTargetCheck(),
++            new XRValidationCheck(),
++            new URPSettingsCheck(),
++            new BuildTargetCheck(),
+         };
+     }
+ }
+diff --git a/ProjectSettings/GraphicsSettings.asset b/ProjectSettings/GraphicsSettings.asset
+index d4a70b7..ac79f77 100644
+--- a/ProjectSettings/GraphicsSettings.asset
++++ b/ProjectSettings/GraphicsSettings.asset
+@@ -30,21 +30,21 @@ GraphicsSettings:
+   - {fileID: 7, guid: 0000000000000000f000000000000000, type: 0}
+   - {fileID: 15104, guid: 0000000000000000f000000000000000, type: 0}
+   - {fileID: 15105, guid: 0000000000000000f000000000000000, type: 0}
+   - {fileID: 15106, guid: 0000000000000000f000000000000000, type: 0}
+   - {fileID: 10753, guid: 0000000000000000f000000000000000, type: 0}
+   - {fileID: 10770, guid: 0000000000000000f000000000000000, type: 0}
+   - {fileID: 10783, guid: 0000000000000000f000000000000000, type: 0}
+   m_PreloadedShaders: []
+   m_PreloadShadersBatchTimeLimit: -1
+   m_SpritesDefaultMaterial: {fileID: 10754, guid: 0000000000000000f000000000000000, type: 0}
+-  m_CustomRenderPipeline: {fileID: 0}
++  m_CustomRenderPipeline: {fileID: 11400000, guid: 4b83569d67af61e458304325a23e5dfd, type: 2}
+   m_TransparencySortMode: 0
+   m_TransparencySortAxis: {x: 0, y: 0, z: 1}
+   m_DefaultRenderingPath: 1
+   m_DefaultMobileRenderingPath: 1
+   m_TierSettings: []
+   m_LightmapStripping: 0
+   m_FogStripping: 0
+   m_InstancingStripping: 0
+   m_BrgStripping: 2
+   m_LightmapKeepPlain: 1
+@@ -52,16 +52,18 @@ GraphicsSettings:
+   m_LightmapKeepDynamicPlain: 1
+   m_LightmapKeepDynamicDirCombined: 1
+   m_LightmapKeepShadowMask: 1
+   m_LightmapKeepSubtractive: 1
+   m_FogKeepLinear: 1
+   m_FogKeepExp: 1
+   m_FogKeepExp2: 1
+   m_AlbedoSwatchInfos: []
+   m_RenderPipelineGlobalSettingsMap:
+     UnityEngine.Rendering.Universal.UniversalRenderPipeline: {fileID: 11400000, guid: 18dc0cd2c080841dea60987a38ce93fa, type: 2}
++  m_ShaderBuildSettings:
++    keywordDeclarationOverrides: []
+   m_LightsUseLinearIntensity: 1
+   m_LightsUseColorTemperature: 1
+   m_LogWhenShaderIsCompiled: 0
+   m_LightProbeOutsideHullStrategy: 0
+   m_CameraRelativeLightCulling: 0
+   m_CameraRelativeShadowCulling: 0
+diff --git a/ProjectSettings/QualitySettings.asset b/ProjectSettings/QualitySettings.asset
+index 06e9a34..7ac0b57 100644
+--- a/ProjectSettings/QualitySettings.asset
++++ b/ProjectSettings/QualitySettings.asset
+@@ -1,19 +1,19 @@
+ %YAML 1.1
+ %TAG !u! tag:unity3d.com,2011:
+ --- !u!47 &1
+ QualitySettings:
+   m_ObjectHideFlags: 0
+   serializedVersion: 5
+   m_CurrentQuality: 1
+   m_QualitySettings:
+-  - serializedVersion: 4
++  - serializedVersion: 5
+     name: Mobile
+     pixelLightCount: 2
+     shadows: 2
+     shadowResolution: 1
+     shadowProjection: 1
+     shadowCascades: 2
+     shadowDistance: 40
+     shadowNearPlaneOffset: 3
+     shadowCascade2Split: 0.33333334
+     shadowCascade4Split: {x: 0.06666667, y: 0.2, z: 0.46666667}
+@@ -27,20 +27,21 @@ QualitySettings:
+     softVegetation: 1
+     realtimeReflectionProbes: 0
+     billboardsFaceCameraPosition: 1
+     useLegacyDetailDistribution: 1
+     adaptiveVsync: 0
+     vSyncCount: 0
+     realtimeGICPUUsage: 100
+     adaptiveVsyncExtraA: 0
+     adaptiveVsyncExtraB: 0
+     lodBias: 1
++    meshLodThreshold: 1
+     maximumLODLevel: 0
+     enableLODCrossFade: 1
+     streamingMipmapsActive: 0
+     streamingMipmapsAddAllCameras: 1
+     streamingMipmapsMemoryBudget: 512
+     streamingMipmapsRenderersPerFrame: 512
+     streamingMipmapsMaxLevelReduction: 2
+     streamingMipmapsMaxFileIORequests: 1024
+     particleRaycastBudget: 256
+     asyncUploadTimeSlice: 2
+@@ -52,21 +53,21 @@ QualitySettings:
+     terrainPixelError: 1
+     terrainDetailDensityScale: 1
+     terrainBasemapDistance: 1000
+     terrainDetailDistance: 80
+     terrainTreeDistance: 5000
+     terrainBillboardStart: 50
+     terrainFadeLength: 5
+     terrainMaxTrees: 50
+     excludedTargetPlatforms:
+     - Standalone
+-  - serializedVersion: 4
++  - serializedVersion: 5
+     name: PC
+     pixelLightCount: 2
+     shadows: 2
+     shadowResolution: 1
+     shadowProjection: 1
+     shadowCascades: 2
+     shadowDistance: 40
+     shadowNearPlaneOffset: 3
+     shadowCascade2Split: 0.33333334
+     shadowCascade4Split: {x: 0.06666667, y: 0.2, z: 0.46666667}
+@@ -80,20 +81,21 @@ QualitySettings:
+     softVegetation: 1
+     realtimeReflectionProbes: 0
+     billboardsFaceCameraPosition: 1
+     useLegacyDetailDistribution: 1
+     adaptiveVsync: 0
+     vSyncCount: 0
+     realtimeGICPUUsage: 100
+     adaptiveVsyncExtraA: 0
+     adaptiveVsyncExtraB: 0
+     lodBias: 2
++    meshLodThreshold: 1
+     maximumLODLevel: 0
+     enableLODCrossFade: 1
+     streamingMipmapsActive: 0
+     streamingMipmapsAddAllCameras: 1
+     streamingMipmapsMemoryBudget: 512
+     streamingMipmapsRenderersPerFrame: 512
+     streamingMipmapsMaxLevelReduction: 2
+     streamingMipmapsMaxFileIORequests: 1024
+     particleRaycastBudget: 256
+     asyncUploadTimeSlice: 2

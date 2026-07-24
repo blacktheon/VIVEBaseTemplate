@@ -1,0 +1,1303 @@
+# Review package: d48af9b..ecaa597
+
+## Commits
+ecaa597 Move template prefabs and asset dependencies into com.immrsiv.vive-vrbase
+
+## Files changed
+ .../Editor/MigrationTool.cs                        |  95 +++++++++++++++++++++
+ .../Editor/MigrationTool.cs.meta                   |   2 +
+ .../Editor/ValidationCLI.cs                        |  60 +++++++++++++
+ .../Editor/ValidationCLI.cs.meta                   |   2 +
+ .../com.immrsiv.vive-vrbase/Runtime/Art.meta       |   2 +-
+ .../com.immrsiv.vive-vrbase/Runtime/Art/Art.meta   |   8 ++
+ .../Runtime/Art/Art/Materials.meta                 |   8 ++
+ .../Runtime/Art}/Art/Materials/MAT_Hand.mat        |   0
+ .../Runtime/Art}/Art/Materials/MAT_Hand.mat.meta   |   0
+ .../Runtime/Art/ThirdParty.meta                    |   8 ++
+ .../Runtime/Art/ThirdParty/NWH.meta                |   8 ++
+ .../Runtime/Art/ThirdParty/NWH/Common.meta         |   8 ++
+ .../Art/ThirdParty/NWH/Common/Materials.meta       |   8 ++
+ .../NWH/Common/Materials/TerrainMaterial.mat       |   0
+ .../NWH/Common/Materials/TerrainMaterial.mat.meta  |   0
+ .../Art/ThirdParty/NWH/Common/TerrainLayers.meta   |   8 ++
+ .../NWH/Common/TerrainLayers/CliffLayer.asset      |   0
+ .../NWH/Common/TerrainLayers/CliffLayer.asset.meta |   0
+ .../NWH/Common/TerrainLayers/ConcreteLayer.asset   |   0
+ .../Common/TerrainLayers/ConcreteLayer.asset.meta  |   0
+ .../NWH/Common/TerrainLayers/DirtLayer.asset       |   0
+ .../NWH/Common/TerrainLayers/DirtLayer.asset.meta  |   0
+ .../NWH/Common/TerrainLayers/GrassLayer.asset      |   0
+ .../NWH/Common/TerrainLayers/GrassLayer.asset.meta |   0
+ .../NWH/Common/TerrainLayers/IceLayer.terrainlayer |   0
+ .../TerrainLayers/IceLayer.terrainlayer.meta       |   0
+ .../NWH/Common/TerrainLayers/SandLayer.asset       |   0
+ .../NWH/Common/TerrainLayers/SandLayer.asset.meta  |   0
+ .../Art/ThirdParty/NWH/Common/Textures.meta        |   8 ++
+ .../Art/ThirdParty/NWH/Common/Textures/Ground.meta |   8 ++
+ .../NWH/Common/Textures/Ground/CliffAlbedo.png     | Bin
+ .../Common/Textures/Ground/CliffAlbedo.png.meta    |   0
+ .../NWH/Common/Textures/Ground/CliffNormal.png     | Bin
+ .../Common/Textures/Ground/CliffNormal.png.meta    |   0
+ .../NWH/Common/Textures/Ground/ConcreteAlbedo.png  | Bin
+ .../Common/Textures/Ground/ConcreteAlbedo.png.meta |   0
+ .../NWH/Common/Textures/Ground/ConcreteNormal.png  | Bin
+ .../Common/Textures/Ground/ConcreteNormal.png.meta |   0
+ .../NWH/Common/Textures/Ground/DirtAlbedo.png      | Bin
+ .../NWH/Common/Textures/Ground/DirtAlbedo.png.meta |   0
+ .../NWH/Common/Textures/Ground/DirtNormal.png      | Bin
+ .../NWH/Common/Textures/Ground/DirtNormal.png.meta |   0
+ .../NWH/Common/Textures/Ground/GrassAlbedo.png     | Bin
+ .../Common/Textures/Ground/GrassAlbedo.png.meta    |   0
+ .../NWH/Common/Textures/Ground/GrassNormal.png     | Bin
+ .../Common/Textures/Ground/GrassNormal.png.meta    |   0
+ .../NWH/Common/Textures/Ground/IceAlbedo.png       | Bin
+ .../NWH/Common/Textures/Ground/IceAlbedo.png.meta  |   0
+ .../NWH/Common/Textures/Ground/IceNormal.png       | Bin
+ .../NWH/Common/Textures/Ground/IceNormal.png.meta  |   0
+ .../NWH/Common/Textures/Ground/RoadAlbedo.png      | Bin
+ .../NWH/Common/Textures/Ground/RoadAlbedo.png.meta |   0
+ .../NWH/Common/Textures/Ground/RoadDirtAlbedo.png  | Bin
+ .../Common/Textures/Ground/RoadDirtAlbedo.png.meta |   0
+ .../NWH/Common/Textures/Ground/RoadDirtNormal.png  | Bin
+ .../Common/Textures/Ground/RoadDirtNormal.png.meta |   0
+ .../NWH/Common/Textures/Ground/RoadNormal.png      | Bin
+ .../NWH/Common/Textures/Ground/RoadNormal.png.meta |   0
+ .../NWH/Common/Textures/Ground/SandAlbedo.png      | Bin
+ .../NWH/Common/Textures/Ground/SandAlbedo.png.meta |   0
+ .../NWH/Common/Textures/Ground/SandNormal.png      | Bin
+ .../NWH/Common/Textures/Ground/SandNormal.png.meta |   0
+ .../Art/ThirdParty/NWH/Common/Vegetation.meta      |   8 ++
+ .../ThirdParty/NWH/Common/Vegetation/Foliage.meta  |   8 ++
+ .../Vegetation/Foliage/GrassFrond01AlbedoAlpha.psd | Bin
+ .../Foliage/GrassFrond01AlbedoAlpha.psd.meta       |   0
+ .../Vegetation/Foliage/GrassFrond02AlbedoAlpha.psd | Bin
+ .../Foliage/GrassFrond02AlbedoAlpha.psd.meta       |   0
+ .../NWH/Common/Vegetation/Foliage/Mayflower.png    | Bin
+ .../Common/Vegetation/Foliage/Mayflower.png.meta   |   0
+ .../NWH/Common/Vegetation/SpeedTree.meta           |   8 ++
+ .../NWH/Common/Vegetation/SpeedTree/Conifer.meta   |   8 ++
+ .../Vegetation/SpeedTree/Conifer/ConiferBark.tga   | Bin
+ .../SpeedTree/Conifer/ConiferBark.tga.meta         |   0
+ .../SpeedTree/Conifer/ConiferBark_Normal.tga       | Bin
+ .../SpeedTree/Conifer/ConiferBark_Normal.tga.meta  |   0
+ .../Conifer/Conifer_Desktop Materials.meta         |   8 ++
+ .../Conifer_Desktop Materials/Billboard.mat        |   0
+ .../Conifer_Desktop Materials/Billboard.mat.meta   |   0
+ .../Conifer/Conifer_Desktop Materials/LOD0.meta    |   8 ++
+ .../Conifer_Desktop Materials/LOD0/Branches_0.mat  |   0
+ .../LOD0/Branches_0.mat.meta                       |   0
+ .../Conifer_Desktop Materials/LOD0/Branches_1.mat  |   0
+ .../LOD0/Branches_1.mat.meta                       |   0
+ .../Conifer_Desktop Materials/LOD0/Fronds_2.mat    |   0
+ .../LOD0/Fronds_2.mat.meta                         |   0
+ .../Conifer_Desktop Materials/LOD0/Leaves_3.mat    |   0
+ .../LOD0/Leaves_3.mat.meta                         |   0
+ .../Conifer/Conifer_Desktop Materials/LOD1.meta    |   8 ++
+ .../Conifer_Desktop Materials/LOD1/Branches_0.mat  |   0
+ .../LOD1/Branches_0.mat.meta                       |   0
+ .../Conifer_Desktop Materials/LOD1/Branches_1.mat  |   0
+ .../LOD1/Branches_1.mat.meta                       |   0
+ .../Conifer_Desktop Materials/LOD1/Fronds_2.mat    |   0
+ .../LOD1/Fronds_2.mat.meta                         |   0
+ .../Conifer_Desktop Materials/LOD1/Leaves_3.mat    |   0
+ .../LOD1/Leaves_3.mat.meta                         |   0
+ .../Conifer/Conifer_Desktop Materials/LOD2.meta    |   8 ++
+ .../Conifer_Desktop Materials/LOD2/Branches_0.mat  |   0
+ .../LOD2/Branches_0.mat.meta                       |   0
+ .../Conifer_Desktop Materials/LOD2/Branches_1.mat  |   0
+ .../LOD2/Branches_1.mat.meta                       |   0
+ .../Conifer_Desktop Materials/LOD2/Leaves_3.mat    |   0
+ .../LOD2/Leaves_3.mat.meta                         |   0
+ .../SpeedTree/Conifer/Conifer_Desktop.spm          | Bin
+ .../SpeedTree/Conifer/Conifer_Desktop.spm.meta     |   0
+ .../SpeedTree/Conifer/Conifer_Desktop_Atlas.tga    | Bin
+ .../Conifer/Conifer_Desktop_Atlas.tga.meta         |   0
+ .../Conifer/Conifer_Desktop_Atlas_Billboards.tga   | Bin
+ .../Conifer_Desktop_Atlas_Billboards.tga.meta      |   0
+ .../Conifer_Desktop_Atlas_Billboards_Normal.tga    | Bin
+ ...onifer_Desktop_Atlas_Billboards_Normal.tga.meta |   0
+ .../Conifer/Conifer_Desktop_Atlas_Normal.tga       | Bin
+ .../Conifer/Conifer_Desktop_Atlas_Normal.tga.meta  |   0
+ .../Art/ThirdParty/NWH/Vehicle Physics 2.meta      |   8 ++
+ .../ThirdParty/NWH/Vehicle Physics 2/Effects.meta  |   8 ++
+ .../NWH/Vehicle Physics 2/Effects/Flares.meta      |   8 ++
+ .../Vehicle Physics 2/Effects/Flares/Flare50mm.psd | Bin
+ .../Effects/Flares/Flare50mm.psd.meta              |   0
+ .../NWH/Vehicle Physics 2/Effects/Flares/Sun.flare |   0
+ .../Effects/Flares/Sun.flare.meta                  |   0
+ .../ThirdParty/NWH/Vehicle Physics 2}/Prefabs.meta |   2 +-
+ .../NWH/Vehicle Physics 2/Prefabs/Water.meta       |   8 ++
+ .../NWH/Vehicle Physics 2/Prefabs/Water/Water.mat  |   0
+ .../Vehicle Physics 2/Prefabs/Water/Water.mat.meta |   0
+ .../ThirdParty/NWH/Vehicle Physics 2/__Scenes.meta |   8 ++
+ .../Vehicle Physics 2/__Scenes/NVP2 Main Demo.meta |   8 ++
+ .../__Scenes/NVP2 Main Demo/Roads.meta             |   8 ++
+ .../__Scenes/NVP2 Main Demo/Roads/DirtRoad.meta    |   8 ++
+ .../NVP2 Main Demo/Roads/DirtRoad/DirtRoad.fbx     | Bin
+ .../Roads/DirtRoad/DirtRoad.fbx.meta               |   0
+ .../NVP2 Main Demo/Roads/DirtRoad/DirtRoad.mat     |   0
+ .../Roads/DirtRoad/DirtRoad.mat.meta               |   0
+ .../__Scenes/NVP2 Main Demo/Roads/Racetrack.meta   |   8 ++
+ .../NVP2 Main Demo/Roads/Racetrack/Materials.meta  |   8 ++
+ .../Roads/Racetrack/Materials/road_material.mat    |   0
+ .../Racetrack/Materials/road_material.mat.meta     |   0
+ .../NVP2 Main Demo/Roads/Racetrack/Racetrack.fbx   | Bin
+ .../Roads/Racetrack/Racetrack.fbx.meta             |   0
+ .../__Scenes/NVP2 Main Demo/Terrain.meta           |   8 ++
+ .../NVP2 Main Demo/Terrain/RacetrackTerrain.asset  | Bin
+ .../Terrain/RacetrackTerrain.asset.meta            |   0
+ .../com.immrsiv.vive-vrbase/Runtime/Prefabs.meta   |   8 ++
+ .../Runtime}/Prefabs/Environment.prefab            |   2 +-
+ .../Runtime}/Prefabs/Environment.prefab.meta       |   0
+ .../Runtime}/Prefabs/Grabbable.prefab              |   0
+ .../Runtime}/Prefabs/Grabbable.prefab.meta         |   0
+ .../Runtime}/Prefabs/ViveRig.prefab                |   0
+ .../Runtime}/Prefabs/ViveRig.prefab.meta           |   0
+ .../com.immrsiv.vive-vrbase/Runtime}/Scripts.meta  |   2 +-
+ .../Scripts}/SwitchControllerHandController.cs     |   0
+ .../SwitchControllerHandController.cs.meta         |   0
+ .../Scripts}/TeleportActivatorController.cs        |   0
+ .../Scripts}/TeleportActivatorController.cs.meta   |   0
+ 154 files changed, 395 insertions(+), 4 deletions(-)
+
+## Diff
+diff --git a/Packages/com.immrsiv.vive-vrbase/Editor/MigrationTool.cs b/Packages/com.immrsiv.vive-vrbase/Editor/MigrationTool.cs
+new file mode 100644
+index 0000000..86b3a0a
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Editor/MigrationTool.cs
+@@ -0,0 +1,95 @@
++using System;
++using System.Collections.Generic;
++using System.IO;
++using System.Linq;
++using UnityEditor;
++using UnityEngine;
++
++namespace Immrsiv.VRBase.Editor
++{
++    /// <summary>One-shot tool that moves the template prefabs and every
++    /// Assets-side dependency into this package, preserving GUIDs.</summary>
++    public static class MigrationTool
++    {
++        const string PackageRoot = "Packages/com.immrsiv.vive-vrbase";
++        static readonly string[] RootPrefabs =
++        {
++            "Assets/Prefabs/Environment.prefab",
++            "Assets/Prefabs/Grabbable.prefab",
++            "Assets/Prefabs/ViveRig.prefab",
++        };
++
++        [MenuItem("Immrsiv/Dev/Migrate Template Assets Into Package")]
++        public static void Run()
++        {
++            var deps = AssetDatabase.GetDependencies(RootPrefabs, true)
++                .Where(p => p.StartsWith("Assets/", StringComparison.Ordinal))
++                .Where(p => !p.StartsWith("Assets/Samples/", StringComparison.Ordinal))
++                .Distinct()
++                .OrderBy(p => p)
++                .ToList();
++
++            Debug.Log($"[Migration] {deps.Count} assets to move:\n" + string.Join("\n", deps));
++
++            // Pre-create all destination folders BEFORE StartAssetEditing so that
++            // CreateFolder calls are not deferred (deferred CreateFolder calls fail
++            // because AssetDatabase.IsValidFolder returns false for just-created parents).
++            foreach (var src in deps)
++            {
++                var dest = DestinationFor(src);
++                EnsureFolder(Path.GetDirectoryName(dest).Replace('\\', '/'));
++            }
++            AssetDatabase.Refresh();
++
++            var errors = new List<string>();
++            AssetDatabase.StartAssetEditing();
++            try
++            {
++                foreach (var src in deps)
++                {
++                    var dest = DestinationFor(src);
++                    var error = AssetDatabase.MoveAsset(src, dest);
++                    if (!string.IsNullOrEmpty(error))
++                        errors.Add($"{src} -> {dest}: {error}");
++                }
++            }
++            finally
++            {
++                AssetDatabase.StopAssetEditing();
++                AssetDatabase.SaveAssets();
++                AssetDatabase.Refresh();
++            }
++
++            if (errors.Count > 0)
++            {
++                Debug.LogError("[Migration] FAILED moves:\n" + string.Join("\n", errors));
++                if (Application.isBatchMode) EditorApplication.Exit(1);
++            }
++            else
++            {
++                Debug.Log("[Migration] All assets moved successfully.");
++                if (Application.isBatchMode) EditorApplication.Exit(0);
++            }
++        }
++
++        static string DestinationFor(string assetPath)
++        {
++            var fileName = Path.GetFileName(assetPath);
++            if (RootPrefabs.Contains(assetPath))
++                return $"{PackageRoot}/Runtime/Prefabs/{fileName}";
++            if (assetPath.EndsWith(".cs", StringComparison.Ordinal))
++                return $"{PackageRoot}/Runtime/Scripts/{fileName}";
++            var rel = assetPath.Substring("Assets/".Length);
++            return $"{PackageRoot}/Runtime/Art/{rel}";
++        }
++
++        static void EnsureFolder(string folder)
++        {
++            // AssetDatabase.CreateFolder works inside embedded packages; walk down the path.
++            if (AssetDatabase.IsValidFolder(folder)) return;
++            var parent = Path.GetDirectoryName(folder).Replace('\\', '/');
++            EnsureFolder(parent);
++            AssetDatabase.CreateFolder(parent, Path.GetFileName(folder));
++        }
++    }
++}
+diff --git a/Packages/com.immrsiv.vive-vrbase/Editor/MigrationTool.cs.meta b/Packages/com.immrsiv.vive-vrbase/Editor/MigrationTool.cs.meta
+new file mode 100644
+index 0000000..c2c1760
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Editor/MigrationTool.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 1aa32fe3ffacc744298d3ae7e21e3106
+\ No newline at end of file
+diff --git a/Packages/com.immrsiv.vive-vrbase/Editor/ValidationCLI.cs b/Packages/com.immrsiv.vive-vrbase/Editor/ValidationCLI.cs
+new file mode 100644
+index 0000000..f5e13db
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Editor/ValidationCLI.cs
+@@ -0,0 +1,60 @@
++using System.Linq;
++using UnityEditor;
++using UnityEngine;
++
++namespace Immrsiv.VRBase.Editor
++{
++    /// <summary>Batch-mode validation: fails (exit 1) if any template prefab
++    /// has a missing script or a dangling object reference.</summary>
++    public static class ValidationCLI
++    {
++        static readonly string[] Prefabs =
++        {
++            "Packages/com.immrsiv.vive-vrbase/Runtime/Prefabs/Environment.prefab",
++            "Packages/com.immrsiv.vive-vrbase/Runtime/Prefabs/Grabbable.prefab",
++            "Packages/com.immrsiv.vive-vrbase/Runtime/Prefabs/ViveRig.prefab",
++        };
++
++        [MenuItem("Immrsiv/Dev/Scan Template Prefabs For Missing References")]
++        public static void ScanPrefabs()
++        {
++            int problems = 0;
++            foreach (var path in Prefabs)
++            {
++                var root = AssetDatabase.LoadAssetAtPath<GameObject>(path);
++                if (root == null) { Debug.LogError($"[Scan] prefab not found: {path}"); problems++; continue; }
++
++                foreach (var t in root.GetComponentsInChildren<Transform>(true))
++                {
++                    var go = t.gameObject;
++                    foreach (var c in go.GetComponents<Component>())
++                    {
++                        if (c == null)
++                        {
++                            Debug.LogError($"[Scan] missing script on '{GetPath(t)}' in {path}");
++                            problems++;
++                            continue;
++                        }
++                        var so = new SerializedObject(c);
++                        var prop = so.GetIterator();
++                        while (prop.NextVisible(true))
++                        {
++                            if (prop.propertyType != SerializedPropertyType.ObjectReference) continue;
++                            if (prop.objectReferenceValue == null &&
++                                prop.objectReferenceInstanceIDValue != 0)
++                            {
++                                Debug.LogError($"[Scan] missing ref '{prop.propertyPath}' on {c.GetType().Name} at '{GetPath(t)}' in {path}");
++                                problems++;
++                            }
++                        }
++                    }
++                }
++            }
++            Debug.Log($"[Scan] complete. {problems} problem(s).");
++            if (Application.isBatchMode) EditorApplication.Exit(problems == 0 ? 0 : 1);
++        }
++
++        static string GetPath(Transform t) =>
++            t.parent == null ? t.name : GetPath(t.parent) + "/" + t.name;
++    }
++}
+diff --git a/Packages/com.immrsiv.vive-vrbase/Editor/ValidationCLI.cs.meta b/Packages/com.immrsiv.vive-vrbase/Editor/ValidationCLI.cs.meta
+new file mode 100644
+index 0000000..32eca5b
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Editor/ValidationCLI.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: ef51a9d9207dfbc46b4723e22d04028e
+\ No newline at end of file
+diff --git a/Assets/Scripts/Controllers.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art.meta
+similarity index 77%
+rename from Assets/Scripts/Controllers.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art.meta
+index fa958ca..fb03505 100644
+--- a/Assets/Scripts/Controllers.meta
++++ b/Packages/com.immrsiv.vive-vrbase/Runtime/Art.meta
+@@ -1,8 +1,8 @@
+ fileFormatVersion: 2
+-guid: 5544350b81b82764d8b29bebbef97577
++guid: 0bc13de9c64a09147a599b890bb28209
+ folderAsset: yes
+ DefaultImporter:
+   externalObjects: {}
+   userData: 
+   assetBundleName: 
+   assetBundleVariant: 
+diff --git a/Packages/com.immrsiv.vive-vrbase/Runtime/Art/Art.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/Art.meta
+new file mode 100644
+index 0000000..297e191
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/Art.meta
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: 0fef253322f0de940b236bb61c4dc071
++folderAsset: yes
++DefaultImporter:
++  externalObjects: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/Packages/com.immrsiv.vive-vrbase/Runtime/Art/Art/Materials.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/Art/Materials.meta
+new file mode 100644
+index 0000000..a2fb161
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/Art/Materials.meta
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: 36738de6608620544b3f28a808a66206
++folderAsset: yes
++DefaultImporter:
++  externalObjects: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/Assets/Art/Materials/MAT_Hand.mat b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/Art/Materials/MAT_Hand.mat
+similarity index 100%
+rename from Assets/Art/Materials/MAT_Hand.mat
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/Art/Materials/MAT_Hand.mat
+diff --git a/Assets/Art/Materials/MAT_Hand.mat.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/Art/Materials/MAT_Hand.mat.meta
+similarity index 100%
+rename from Assets/Art/Materials/MAT_Hand.mat.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/Art/Materials/MAT_Hand.mat.meta
+diff --git a/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty.meta
+new file mode 100644
+index 0000000..e66988d
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty.meta
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: c803dbfd06287b845ac68c3c6e6165aa
++folderAsset: yes
++DefaultImporter:
++  externalObjects: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH.meta
+new file mode 100644
+index 0000000..3124c95
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH.meta
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: 95a83b9cc0c69b247b16b66f713d1fe7
++folderAsset: yes
++DefaultImporter:
++  externalObjects: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common.meta
+new file mode 100644
+index 0000000..1434465
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common.meta
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: e1e612e0909705341b741c81565b40a3
++folderAsset: yes
++DefaultImporter:
++  externalObjects: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Materials.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Materials.meta
+new file mode 100644
+index 0000000..a93fce1
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Materials.meta
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: 55f57fc65f58b7c4883aacb7c01c50a2
++folderAsset: yes
++DefaultImporter:
++  externalObjects: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/Assets/ThirdParty/NWH/Common/Materials/TerrainMaterial.mat b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Materials/TerrainMaterial.mat
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Materials/TerrainMaterial.mat
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Materials/TerrainMaterial.mat
+diff --git a/Assets/ThirdParty/NWH/Common/Materials/TerrainMaterial.mat.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Materials/TerrainMaterial.mat.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Materials/TerrainMaterial.mat.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Materials/TerrainMaterial.mat.meta
+diff --git a/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/TerrainLayers.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/TerrainLayers.meta
+new file mode 100644
+index 0000000..9964ac0
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/TerrainLayers.meta
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: b9b135bea35f6464aa2fbf75d9618cf4
++folderAsset: yes
++DefaultImporter:
++  externalObjects: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/Assets/ThirdParty/NWH/Common/TerrainLayers/CliffLayer.asset b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/TerrainLayers/CliffLayer.asset
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/TerrainLayers/CliffLayer.asset
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/TerrainLayers/CliffLayer.asset
+diff --git a/Assets/ThirdParty/NWH/Common/TerrainLayers/CliffLayer.asset.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/TerrainLayers/CliffLayer.asset.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/TerrainLayers/CliffLayer.asset.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/TerrainLayers/CliffLayer.asset.meta
+diff --git a/Assets/ThirdParty/NWH/Common/TerrainLayers/ConcreteLayer.asset b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/TerrainLayers/ConcreteLayer.asset
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/TerrainLayers/ConcreteLayer.asset
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/TerrainLayers/ConcreteLayer.asset
+diff --git a/Assets/ThirdParty/NWH/Common/TerrainLayers/ConcreteLayer.asset.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/TerrainLayers/ConcreteLayer.asset.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/TerrainLayers/ConcreteLayer.asset.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/TerrainLayers/ConcreteLayer.asset.meta
+diff --git a/Assets/ThirdParty/NWH/Common/TerrainLayers/DirtLayer.asset b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/TerrainLayers/DirtLayer.asset
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/TerrainLayers/DirtLayer.asset
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/TerrainLayers/DirtLayer.asset
+diff --git a/Assets/ThirdParty/NWH/Common/TerrainLayers/DirtLayer.asset.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/TerrainLayers/DirtLayer.asset.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/TerrainLayers/DirtLayer.asset.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/TerrainLayers/DirtLayer.asset.meta
+diff --git a/Assets/ThirdParty/NWH/Common/TerrainLayers/GrassLayer.asset b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/TerrainLayers/GrassLayer.asset
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/TerrainLayers/GrassLayer.asset
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/TerrainLayers/GrassLayer.asset
+diff --git a/Assets/ThirdParty/NWH/Common/TerrainLayers/GrassLayer.asset.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/TerrainLayers/GrassLayer.asset.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/TerrainLayers/GrassLayer.asset.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/TerrainLayers/GrassLayer.asset.meta
+diff --git a/Assets/ThirdParty/NWH/Common/TerrainLayers/IceLayer.terrainlayer b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/TerrainLayers/IceLayer.terrainlayer
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/TerrainLayers/IceLayer.terrainlayer
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/TerrainLayers/IceLayer.terrainlayer
+diff --git a/Assets/ThirdParty/NWH/Common/TerrainLayers/IceLayer.terrainlayer.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/TerrainLayers/IceLayer.terrainlayer.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/TerrainLayers/IceLayer.terrainlayer.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/TerrainLayers/IceLayer.terrainlayer.meta
+diff --git a/Assets/ThirdParty/NWH/Common/TerrainLayers/SandLayer.asset b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/TerrainLayers/SandLayer.asset
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/TerrainLayers/SandLayer.asset
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/TerrainLayers/SandLayer.asset
+diff --git a/Assets/ThirdParty/NWH/Common/TerrainLayers/SandLayer.asset.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/TerrainLayers/SandLayer.asset.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/TerrainLayers/SandLayer.asset.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/TerrainLayers/SandLayer.asset.meta
+diff --git a/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures.meta
+new file mode 100644
+index 0000000..2c6a25b
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures.meta
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: 0f36223c7e0e3ef40917bfa97e53a74c
++folderAsset: yes
++DefaultImporter:
++  externalObjects: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground.meta
+new file mode 100644
+index 0000000..88a4869
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground.meta
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: e57cebb2829ed854f9ca4adb21707984
++folderAsset: yes
++DefaultImporter:
++  externalObjects: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/Assets/ThirdParty/NWH/Common/Textures/Ground/CliffAlbedo.png b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/CliffAlbedo.png
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Textures/Ground/CliffAlbedo.png
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/CliffAlbedo.png
+diff --git a/Assets/ThirdParty/NWH/Common/Textures/Ground/CliffAlbedo.png.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/CliffAlbedo.png.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Textures/Ground/CliffAlbedo.png.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/CliffAlbedo.png.meta
+diff --git a/Assets/ThirdParty/NWH/Common/Textures/Ground/CliffNormal.png b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/CliffNormal.png
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Textures/Ground/CliffNormal.png
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/CliffNormal.png
+diff --git a/Assets/ThirdParty/NWH/Common/Textures/Ground/CliffNormal.png.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/CliffNormal.png.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Textures/Ground/CliffNormal.png.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/CliffNormal.png.meta
+diff --git a/Assets/ThirdParty/NWH/Common/Textures/Ground/ConcreteAlbedo.png b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/ConcreteAlbedo.png
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Textures/Ground/ConcreteAlbedo.png
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/ConcreteAlbedo.png
+diff --git a/Assets/ThirdParty/NWH/Common/Textures/Ground/ConcreteAlbedo.png.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/ConcreteAlbedo.png.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Textures/Ground/ConcreteAlbedo.png.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/ConcreteAlbedo.png.meta
+diff --git a/Assets/ThirdParty/NWH/Common/Textures/Ground/ConcreteNormal.png b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/ConcreteNormal.png
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Textures/Ground/ConcreteNormal.png
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/ConcreteNormal.png
+diff --git a/Assets/ThirdParty/NWH/Common/Textures/Ground/ConcreteNormal.png.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/ConcreteNormal.png.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Textures/Ground/ConcreteNormal.png.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/ConcreteNormal.png.meta
+diff --git a/Assets/ThirdParty/NWH/Common/Textures/Ground/DirtAlbedo.png b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/DirtAlbedo.png
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Textures/Ground/DirtAlbedo.png
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/DirtAlbedo.png
+diff --git a/Assets/ThirdParty/NWH/Common/Textures/Ground/DirtAlbedo.png.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/DirtAlbedo.png.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Textures/Ground/DirtAlbedo.png.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/DirtAlbedo.png.meta
+diff --git a/Assets/ThirdParty/NWH/Common/Textures/Ground/DirtNormal.png b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/DirtNormal.png
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Textures/Ground/DirtNormal.png
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/DirtNormal.png
+diff --git a/Assets/ThirdParty/NWH/Common/Textures/Ground/DirtNormal.png.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/DirtNormal.png.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Textures/Ground/DirtNormal.png.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/DirtNormal.png.meta
+diff --git a/Assets/ThirdParty/NWH/Common/Textures/Ground/GrassAlbedo.png b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/GrassAlbedo.png
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Textures/Ground/GrassAlbedo.png
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/GrassAlbedo.png
+diff --git a/Assets/ThirdParty/NWH/Common/Textures/Ground/GrassAlbedo.png.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/GrassAlbedo.png.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Textures/Ground/GrassAlbedo.png.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/GrassAlbedo.png.meta
+diff --git a/Assets/ThirdParty/NWH/Common/Textures/Ground/GrassNormal.png b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/GrassNormal.png
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Textures/Ground/GrassNormal.png
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/GrassNormal.png
+diff --git a/Assets/ThirdParty/NWH/Common/Textures/Ground/GrassNormal.png.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/GrassNormal.png.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Textures/Ground/GrassNormal.png.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/GrassNormal.png.meta
+diff --git a/Assets/ThirdParty/NWH/Common/Textures/Ground/IceAlbedo.png b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/IceAlbedo.png
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Textures/Ground/IceAlbedo.png
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/IceAlbedo.png
+diff --git a/Assets/ThirdParty/NWH/Common/Textures/Ground/IceAlbedo.png.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/IceAlbedo.png.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Textures/Ground/IceAlbedo.png.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/IceAlbedo.png.meta
+diff --git a/Assets/ThirdParty/NWH/Common/Textures/Ground/IceNormal.png b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/IceNormal.png
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Textures/Ground/IceNormal.png
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/IceNormal.png
+diff --git a/Assets/ThirdParty/NWH/Common/Textures/Ground/IceNormal.png.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/IceNormal.png.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Textures/Ground/IceNormal.png.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/IceNormal.png.meta
+diff --git a/Assets/ThirdParty/NWH/Common/Textures/Ground/RoadAlbedo.png b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/RoadAlbedo.png
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Textures/Ground/RoadAlbedo.png
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/RoadAlbedo.png
+diff --git a/Assets/ThirdParty/NWH/Common/Textures/Ground/RoadAlbedo.png.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/RoadAlbedo.png.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Textures/Ground/RoadAlbedo.png.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/RoadAlbedo.png.meta
+diff --git a/Assets/ThirdParty/NWH/Common/Textures/Ground/RoadDirtAlbedo.png b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/RoadDirtAlbedo.png
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Textures/Ground/RoadDirtAlbedo.png
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/RoadDirtAlbedo.png
+diff --git a/Assets/ThirdParty/NWH/Common/Textures/Ground/RoadDirtAlbedo.png.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/RoadDirtAlbedo.png.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Textures/Ground/RoadDirtAlbedo.png.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/RoadDirtAlbedo.png.meta
+diff --git a/Assets/ThirdParty/NWH/Common/Textures/Ground/RoadDirtNormal.png b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/RoadDirtNormal.png
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Textures/Ground/RoadDirtNormal.png
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/RoadDirtNormal.png
+diff --git a/Assets/ThirdParty/NWH/Common/Textures/Ground/RoadDirtNormal.png.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/RoadDirtNormal.png.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Textures/Ground/RoadDirtNormal.png.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/RoadDirtNormal.png.meta
+diff --git a/Assets/ThirdParty/NWH/Common/Textures/Ground/RoadNormal.png b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/RoadNormal.png
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Textures/Ground/RoadNormal.png
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/RoadNormal.png
+diff --git a/Assets/ThirdParty/NWH/Common/Textures/Ground/RoadNormal.png.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/RoadNormal.png.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Textures/Ground/RoadNormal.png.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/RoadNormal.png.meta
+diff --git a/Assets/ThirdParty/NWH/Common/Textures/Ground/SandAlbedo.png b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/SandAlbedo.png
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Textures/Ground/SandAlbedo.png
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/SandAlbedo.png
+diff --git a/Assets/ThirdParty/NWH/Common/Textures/Ground/SandAlbedo.png.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/SandAlbedo.png.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Textures/Ground/SandAlbedo.png.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/SandAlbedo.png.meta
+diff --git a/Assets/ThirdParty/NWH/Common/Textures/Ground/SandNormal.png b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/SandNormal.png
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Textures/Ground/SandNormal.png
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/SandNormal.png
+diff --git a/Assets/ThirdParty/NWH/Common/Textures/Ground/SandNormal.png.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/SandNormal.png.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Textures/Ground/SandNormal.png.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Textures/Ground/SandNormal.png.meta
+diff --git a/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation.meta
+new file mode 100644
+index 0000000..e73b7d3
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation.meta
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: dd846ccd1eee524468be3ce65aef5ef9
++folderAsset: yes
++DefaultImporter:
++  externalObjects: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/Foliage.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/Foliage.meta
+new file mode 100644
+index 0000000..3421ac3
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/Foliage.meta
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: 0de96f7ab0916c64f8295d69a3f87d3f
++folderAsset: yes
++DefaultImporter:
++  externalObjects: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/Foliage/GrassFrond01AlbedoAlpha.psd b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/Foliage/GrassFrond01AlbedoAlpha.psd
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/Foliage/GrassFrond01AlbedoAlpha.psd
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/Foliage/GrassFrond01AlbedoAlpha.psd
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/Foliage/GrassFrond01AlbedoAlpha.psd.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/Foliage/GrassFrond01AlbedoAlpha.psd.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/Foliage/GrassFrond01AlbedoAlpha.psd.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/Foliage/GrassFrond01AlbedoAlpha.psd.meta
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/Foliage/GrassFrond02AlbedoAlpha.psd b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/Foliage/GrassFrond02AlbedoAlpha.psd
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/Foliage/GrassFrond02AlbedoAlpha.psd
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/Foliage/GrassFrond02AlbedoAlpha.psd
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/Foliage/GrassFrond02AlbedoAlpha.psd.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/Foliage/GrassFrond02AlbedoAlpha.psd.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/Foliage/GrassFrond02AlbedoAlpha.psd.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/Foliage/GrassFrond02AlbedoAlpha.psd.meta
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/Foliage/Mayflower.png b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/Foliage/Mayflower.png
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/Foliage/Mayflower.png
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/Foliage/Mayflower.png
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/Foliage/Mayflower.png.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/Foliage/Mayflower.png.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/Foliage/Mayflower.png.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/Foliage/Mayflower.png.meta
+diff --git a/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree.meta
+new file mode 100644
+index 0000000..c77170e
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree.meta
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: 01436af0805a0bc4d9b810e584782d44
++folderAsset: yes
++DefaultImporter:
++  externalObjects: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer.meta
+new file mode 100644
+index 0000000..db77484
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer.meta
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: b400daa7b21e0e54bbbbf16af9db9a22
++folderAsset: yes
++DefaultImporter:
++  externalObjects: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/ConiferBark.tga b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/ConiferBark.tga
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/ConiferBark.tga
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/ConiferBark.tga
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/ConiferBark.tga.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/ConiferBark.tga.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/ConiferBark.tga.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/ConiferBark.tga.meta
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/ConiferBark_Normal.tga b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/ConiferBark_Normal.tga
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/ConiferBark_Normal.tga
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/ConiferBark_Normal.tga
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/ConiferBark_Normal.tga.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/ConiferBark_Normal.tga.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/ConiferBark_Normal.tga.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/ConiferBark_Normal.tga.meta
+diff --git a/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials.meta
+new file mode 100644
+index 0000000..276e776
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials.meta	
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: 6f72e23374ef63949bb6ec048886e465
++folderAsset: yes
++DefaultImporter:
++  externalObjects: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/Billboard.mat b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/Billboard.mat
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/Billboard.mat
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/Billboard.mat
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/Billboard.mat.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/Billboard.mat.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/Billboard.mat.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/Billboard.mat.meta
+diff --git a/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD0.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD0.meta
+new file mode 100644
+index 0000000..4375081
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD0.meta	
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: b116940373149594492b4acedb96dc4a
++folderAsset: yes
++DefaultImporter:
++  externalObjects: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD0/Branches_0.mat b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD0/Branches_0.mat
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD0/Branches_0.mat
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD0/Branches_0.mat
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD0/Branches_0.mat.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD0/Branches_0.mat.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD0/Branches_0.mat.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD0/Branches_0.mat.meta
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD0/Branches_1.mat b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD0/Branches_1.mat
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD0/Branches_1.mat
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD0/Branches_1.mat
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD0/Branches_1.mat.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD0/Branches_1.mat.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD0/Branches_1.mat.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD0/Branches_1.mat.meta
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD0/Fronds_2.mat b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD0/Fronds_2.mat
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD0/Fronds_2.mat
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD0/Fronds_2.mat
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD0/Fronds_2.mat.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD0/Fronds_2.mat.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD0/Fronds_2.mat.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD0/Fronds_2.mat.meta
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD0/Leaves_3.mat b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD0/Leaves_3.mat
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD0/Leaves_3.mat
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD0/Leaves_3.mat
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD0/Leaves_3.mat.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD0/Leaves_3.mat.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD0/Leaves_3.mat.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD0/Leaves_3.mat.meta
+diff --git a/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD1.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD1.meta
+new file mode 100644
+index 0000000..c8b0cfe
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD1.meta	
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: 5325a7ee9478b5a4381e7d84dc1d900e
++folderAsset: yes
++DefaultImporter:
++  externalObjects: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD1/Branches_0.mat b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD1/Branches_0.mat
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD1/Branches_0.mat
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD1/Branches_0.mat
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD1/Branches_0.mat.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD1/Branches_0.mat.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD1/Branches_0.mat.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD1/Branches_0.mat.meta
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD1/Branches_1.mat b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD1/Branches_1.mat
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD1/Branches_1.mat
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD1/Branches_1.mat
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD1/Branches_1.mat.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD1/Branches_1.mat.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD1/Branches_1.mat.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD1/Branches_1.mat.meta
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD1/Fronds_2.mat b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD1/Fronds_2.mat
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD1/Fronds_2.mat
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD1/Fronds_2.mat
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD1/Fronds_2.mat.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD1/Fronds_2.mat.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD1/Fronds_2.mat.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD1/Fronds_2.mat.meta
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD1/Leaves_3.mat b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD1/Leaves_3.mat
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD1/Leaves_3.mat
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD1/Leaves_3.mat
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD1/Leaves_3.mat.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD1/Leaves_3.mat.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD1/Leaves_3.mat.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD1/Leaves_3.mat.meta
+diff --git a/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD2.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD2.meta
+new file mode 100644
+index 0000000..c5c7bef
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD2.meta	
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: 16cfe200fd7455240a9ecebdb4452802
++folderAsset: yes
++DefaultImporter:
++  externalObjects: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD2/Branches_0.mat b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD2/Branches_0.mat
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD2/Branches_0.mat
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD2/Branches_0.mat
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD2/Branches_0.mat.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD2/Branches_0.mat.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD2/Branches_0.mat.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD2/Branches_0.mat.meta
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD2/Branches_1.mat b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD2/Branches_1.mat
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD2/Branches_1.mat
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD2/Branches_1.mat
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD2/Branches_1.mat.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD2/Branches_1.mat.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD2/Branches_1.mat.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD2/Branches_1.mat.meta
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD2/Leaves_3.mat b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD2/Leaves_3.mat
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD2/Leaves_3.mat
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD2/Leaves_3.mat
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD2/Leaves_3.mat.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD2/Leaves_3.mat.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD2/Leaves_3.mat.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop Materials/LOD2/Leaves_3.mat.meta
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop.spm b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop.spm
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop.spm
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop.spm
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop.spm.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop.spm.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop.spm.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop.spm.meta
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop_Atlas.tga b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop_Atlas.tga
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop_Atlas.tga
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop_Atlas.tga
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop_Atlas.tga.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop_Atlas.tga.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop_Atlas.tga.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop_Atlas.tga.meta
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop_Atlas_Billboards.tga b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop_Atlas_Billboards.tga
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop_Atlas_Billboards.tga
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop_Atlas_Billboards.tga
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop_Atlas_Billboards.tga.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop_Atlas_Billboards.tga.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop_Atlas_Billboards.tga.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop_Atlas_Billboards.tga.meta
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop_Atlas_Billboards_Normal.tga b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop_Atlas_Billboards_Normal.tga
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop_Atlas_Billboards_Normal.tga
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop_Atlas_Billboards_Normal.tga
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop_Atlas_Billboards_Normal.tga.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop_Atlas_Billboards_Normal.tga.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop_Atlas_Billboards_Normal.tga.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop_Atlas_Billboards_Normal.tga.meta
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop_Atlas_Normal.tga b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop_Atlas_Normal.tga
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop_Atlas_Normal.tga
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop_Atlas_Normal.tga
+diff --git a/Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop_Atlas_Normal.tga.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop_Atlas_Normal.tga.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop_Atlas_Normal.tga.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Common/Vegetation/SpeedTree/Conifer/Conifer_Desktop_Atlas_Normal.tga.meta
+diff --git a/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2.meta
+new file mode 100644
+index 0000000..e4f41b7
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2.meta	
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: 79e43f5e78355e84e9d6563bedc0940d
++folderAsset: yes
++DefaultImporter:
++  externalObjects: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/Effects.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/Effects.meta
+new file mode 100644
+index 0000000..b852dde
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/Effects.meta	
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: 4ff1418826a00304daeaa68dab641260
++folderAsset: yes
++DefaultImporter:
++  externalObjects: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/Effects/Flares.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/Effects/Flares.meta
+new file mode 100644
+index 0000000..d95bf4e
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/Effects/Flares.meta	
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: 54e3713a9a8615643bdb6ed0a7376bdf
++folderAsset: yes
++DefaultImporter:
++  externalObjects: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/Assets/ThirdParty/NWH/Vehicle Physics 2/Effects/Flares/Flare50mm.psd b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/Effects/Flares/Flare50mm.psd
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Vehicle Physics 2/Effects/Flares/Flare50mm.psd
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/Effects/Flares/Flare50mm.psd
+diff --git a/Assets/ThirdParty/NWH/Vehicle Physics 2/Effects/Flares/Flare50mm.psd.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/Effects/Flares/Flare50mm.psd.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Vehicle Physics 2/Effects/Flares/Flare50mm.psd.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/Effects/Flares/Flare50mm.psd.meta
+diff --git a/Assets/ThirdParty/NWH/Vehicle Physics 2/Effects/Flares/Sun.flare b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/Effects/Flares/Sun.flare
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Vehicle Physics 2/Effects/Flares/Sun.flare
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/Effects/Flares/Sun.flare
+diff --git a/Assets/ThirdParty/NWH/Vehicle Physics 2/Effects/Flares/Sun.flare.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/Effects/Flares/Sun.flare.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Vehicle Physics 2/Effects/Flares/Sun.flare.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/Effects/Flares/Sun.flare.meta
+diff --git a/Assets/Prefabs.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/Prefabs.meta
+similarity index 77%
+rename from Assets/Prefabs.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/Prefabs.meta
+index 46dffd8..5145a36 100644
+--- a/Assets/Prefabs.meta
++++ b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/Prefabs.meta	
+@@ -1,8 +1,8 @@
+ fileFormatVersion: 2
+-guid: bbbd59ebb2c13b84b9a925c70ae3f736
++guid: fb5eead41a0591440ad546faf6f7540f
+ folderAsset: yes
+ DefaultImporter:
+   externalObjects: {}
+   userData: 
+   assetBundleName: 
+   assetBundleVariant: 
+diff --git a/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/Prefabs/Water.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/Prefabs/Water.meta
+new file mode 100644
+index 0000000..fc6a73b
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/Prefabs/Water.meta	
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: d3257150b42af344499cfbecdb962dc5
++folderAsset: yes
++DefaultImporter:
++  externalObjects: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/Assets/ThirdParty/NWH/Vehicle Physics 2/Prefabs/Water/Water.mat b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/Prefabs/Water/Water.mat
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Vehicle Physics 2/Prefabs/Water/Water.mat
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/Prefabs/Water/Water.mat
+diff --git a/Assets/ThirdParty/NWH/Vehicle Physics 2/Prefabs/Water/Water.mat.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/Prefabs/Water/Water.mat.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Vehicle Physics 2/Prefabs/Water/Water.mat.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/Prefabs/Water/Water.mat.meta
+diff --git a/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/__Scenes.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/__Scenes.meta
+new file mode 100644
+index 0000000..81b4298
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/__Scenes.meta	
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: 9423a09a0f680d64080c3a10233b3393
++folderAsset: yes
++DefaultImporter:
++  externalObjects: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo.meta
+new file mode 100644
+index 0000000..7624578
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo.meta	
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: daab2e2fbc13bd14d90a0cfcb15479d3
++folderAsset: yes
++DefaultImporter:
++  externalObjects: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads.meta
+new file mode 100644
+index 0000000..279fee8
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads.meta	
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: a5fed4545cff91e448bf3342d9a115ce
++folderAsset: yes
++DefaultImporter:
++  externalObjects: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads/DirtRoad.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads/DirtRoad.meta
+new file mode 100644
+index 0000000..aa68ee6
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads/DirtRoad.meta	
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: 8e23f2bd7db2d914bb9cca5056d40eac
++folderAsset: yes
++DefaultImporter:
++  externalObjects: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/Assets/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads/DirtRoad/DirtRoad.fbx b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads/DirtRoad/DirtRoad.fbx
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads/DirtRoad/DirtRoad.fbx
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads/DirtRoad/DirtRoad.fbx
+diff --git a/Assets/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads/DirtRoad/DirtRoad.fbx.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads/DirtRoad/DirtRoad.fbx.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads/DirtRoad/DirtRoad.fbx.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads/DirtRoad/DirtRoad.fbx.meta
+diff --git a/Assets/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads/DirtRoad/DirtRoad.mat b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads/DirtRoad/DirtRoad.mat
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads/DirtRoad/DirtRoad.mat
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads/DirtRoad/DirtRoad.mat
+diff --git a/Assets/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads/DirtRoad/DirtRoad.mat.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads/DirtRoad/DirtRoad.mat.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads/DirtRoad/DirtRoad.mat.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads/DirtRoad/DirtRoad.mat.meta
+diff --git a/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads/Racetrack.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads/Racetrack.meta
+new file mode 100644
+index 0000000..65611c0
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads/Racetrack.meta	
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: 1d6f589a6a610fb4c8559cc013abd1bd
++folderAsset: yes
++DefaultImporter:
++  externalObjects: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads/Racetrack/Materials.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads/Racetrack/Materials.meta
+new file mode 100644
+index 0000000..1dc6959
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads/Racetrack/Materials.meta	
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: c685b46bf48c5ea4ea486b758534f936
++folderAsset: yes
++DefaultImporter:
++  externalObjects: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/Assets/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads/Racetrack/Materials/road_material.mat b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads/Racetrack/Materials/road_material.mat
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads/Racetrack/Materials/road_material.mat
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads/Racetrack/Materials/road_material.mat
+diff --git a/Assets/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads/Racetrack/Materials/road_material.mat.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads/Racetrack/Materials/road_material.mat.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads/Racetrack/Materials/road_material.mat.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads/Racetrack/Materials/road_material.mat.meta
+diff --git a/Assets/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads/Racetrack/Racetrack.fbx b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads/Racetrack/Racetrack.fbx
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads/Racetrack/Racetrack.fbx
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads/Racetrack/Racetrack.fbx
+diff --git a/Assets/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads/Racetrack/Racetrack.fbx.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads/Racetrack/Racetrack.fbx.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads/Racetrack/Racetrack.fbx.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Roads/Racetrack/Racetrack.fbx.meta
+diff --git a/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Terrain.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Terrain.meta
+new file mode 100644
+index 0000000..64e84fc
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Terrain.meta	
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: 839b04b9ee324cf468443778b2e54822
++folderAsset: yes
++DefaultImporter:
++  externalObjects: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/Assets/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Terrain/RacetrackTerrain.asset b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Terrain/RacetrackTerrain.asset
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Terrain/RacetrackTerrain.asset
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Terrain/RacetrackTerrain.asset
+diff --git a/Assets/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Terrain/RacetrackTerrain.asset.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Terrain/RacetrackTerrain.asset.meta
+similarity index 100%
+rename from Assets/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Terrain/RacetrackTerrain.asset.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Art/ThirdParty/NWH/Vehicle Physics 2/__Scenes/NVP2 Main Demo/Terrain/RacetrackTerrain.asset.meta
+diff --git a/Packages/com.immrsiv.vive-vrbase/Runtime/Prefabs.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Prefabs.meta
+new file mode 100644
+index 0000000..f1def91
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Runtime/Prefabs.meta
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: ecbbf6d2401ad334b89f6a09cea269c3
++folderAsset: yes
++DefaultImporter:
++  externalObjects: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/Assets/Prefabs/Environment.prefab b/Packages/com.immrsiv.vive-vrbase/Runtime/Prefabs/Environment.prefab
+similarity index 99%
+rename from Assets/Prefabs/Environment.prefab
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Prefabs/Environment.prefab
+index c9bb678..543a188 100644
+--- a/Assets/Prefabs/Environment.prefab
++++ b/Packages/com.immrsiv.vive-vrbase/Runtime/Prefabs/Environment.prefab
+@@ -1064,21 +1064,21 @@ Terrain:
+   m_EnableTreesAndDetailsRayTracing: 0
+   m_EnableHeightmapLODFrustumCulling: 1
+   m_TreeMotionVectorModeOverride: 3
+ --- !u!154 &196054276665953831
+ TerrainCollider:
+   m_ObjectHideFlags: 0
+   m_CorrespondingSourceObject: {fileID: 0}
+   m_PrefabInstance: {fileID: 0}
+   m_PrefabAsset: {fileID: 0}
+   m_GameObject: {fileID: 7269565489568359842}
+-  m_Material: {fileID: 13400000, guid: 1477e370e47d68b49bedd702813ac5c0, type: 2}
++  m_Material: {fileID: 0}
+   m_IncludeLayers:
+     serializedVersion: 2
+     m_Bits: 0
+   m_ExcludeLayers:
+     serializedVersion: 2
+     m_Bits: 0
+   m_LayerOverridePriority: 0
+   m_ProvidesContacts: 0
+   m_Enabled: 1
+   serializedVersion: 2
+diff --git a/Assets/Prefabs/Environment.prefab.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Prefabs/Environment.prefab.meta
+similarity index 100%
+rename from Assets/Prefabs/Environment.prefab.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Prefabs/Environment.prefab.meta
+diff --git a/Assets/Prefabs/Grabbable.prefab b/Packages/com.immrsiv.vive-vrbase/Runtime/Prefabs/Grabbable.prefab
+similarity index 100%
+rename from Assets/Prefabs/Grabbable.prefab
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Prefabs/Grabbable.prefab
+diff --git a/Assets/Prefabs/Grabbable.prefab.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Prefabs/Grabbable.prefab.meta
+similarity index 100%
+rename from Assets/Prefabs/Grabbable.prefab.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Prefabs/Grabbable.prefab.meta
+diff --git a/Assets/Prefabs/ViveRig.prefab b/Packages/com.immrsiv.vive-vrbase/Runtime/Prefabs/ViveRig.prefab
+similarity index 100%
+rename from Assets/Prefabs/ViveRig.prefab
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Prefabs/ViveRig.prefab
+diff --git a/Assets/Prefabs/ViveRig.prefab.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Prefabs/ViveRig.prefab.meta
+similarity index 100%
+rename from Assets/Prefabs/ViveRig.prefab.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Prefabs/ViveRig.prefab.meta
+diff --git a/Assets/Scripts.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Scripts.meta
+similarity index 77%
+rename from Assets/Scripts.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Scripts.meta
+index 0e60e21..45578d8 100644
+--- a/Assets/Scripts.meta
++++ b/Packages/com.immrsiv.vive-vrbase/Runtime/Scripts.meta
+@@ -1,8 +1,8 @@
+ fileFormatVersion: 2
+-guid: fd05ad8d65ebc264ea78c9df61ec7e99
++guid: a05bad1be56d8a447b74b233ab8b7a5d
+ folderAsset: yes
+ DefaultImporter:
+   externalObjects: {}
+   userData: 
+   assetBundleName: 
+   assetBundleVariant: 
+diff --git a/Assets/Scripts/Controllers/SwitchControllerHandController.cs b/Packages/com.immrsiv.vive-vrbase/Runtime/Scripts/SwitchControllerHandController.cs
+similarity index 100%
+rename from Assets/Scripts/Controllers/SwitchControllerHandController.cs
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Scripts/SwitchControllerHandController.cs
+diff --git a/Assets/Scripts/Controllers/SwitchControllerHandController.cs.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Scripts/SwitchControllerHandController.cs.meta
+similarity index 100%
+rename from Assets/Scripts/Controllers/SwitchControllerHandController.cs.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Scripts/SwitchControllerHandController.cs.meta
+diff --git a/Assets/Scripts/Controllers/TeleportActivatorController.cs b/Packages/com.immrsiv.vive-vrbase/Runtime/Scripts/TeleportActivatorController.cs
+similarity index 100%
+rename from Assets/Scripts/Controllers/TeleportActivatorController.cs
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Scripts/TeleportActivatorController.cs
+diff --git a/Assets/Scripts/Controllers/TeleportActivatorController.cs.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Scripts/TeleportActivatorController.cs.meta
+similarity index 100%
+rename from Assets/Scripts/Controllers/TeleportActivatorController.cs.meta
+rename to Packages/com.immrsiv.vive-vrbase/Runtime/Scripts/TeleportActivatorController.cs.meta

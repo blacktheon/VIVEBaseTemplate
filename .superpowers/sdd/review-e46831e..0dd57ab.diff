@@ -1,0 +1,226 @@
+# Review package: e46831e..0dd57ab
+
+## Commits
+0dd57ab Add Vive dependency installer and sample importer checks
+
+## Files changed
+ .../Editor/Setup/Checks/SamplesImportedCheck.cs    | 70 ++++++++++++++++++++++
+ .../Setup/Checks/SamplesImportedCheck.cs.meta      | 11 ++++
+ .../Editor/Setup/Checks/ViveDependencyCheck.cs     | 64 ++++++++++++++++++++
+ .../Setup/Checks/ViveDependencyCheck.cs.meta       | 11 ++++
+ .../Editor/Setup/SetupCheck.cs                     |  6 +-
+ 5 files changed, 159 insertions(+), 3 deletions(-)
+
+## Diff
+diff --git a/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/SamplesImportedCheck.cs b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/SamplesImportedCheck.cs
+new file mode 100644
+index 0000000..90e77ca
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/SamplesImportedCheck.cs
+@@ -0,0 +1,70 @@
++using System.Collections.Generic;
++using System.Linq;
++using UnityEditor.PackageManager.UI;
++
++namespace Immrsiv.VRBase.Editor
++{
++    public class SamplesImportedCheck : SetupCheck
++    {
++        // package id -> required sample displayNames (verified against each package.json)
++        static readonly (string package, string[] samples)[] Required =
++        {
++            ("com.unity.xr.interaction.toolkit", new[] { "Starter Assets", "Hands Interaction Demo" }),
++            ("com.unity.xr.hands",               new[] { "HandVisualizer" }),
++            ("com.htc.upm.vive.openxr",          new[] { "VIVE OpenXR Samples", "VIVE OpenXR Toolkits" }),
++        };
++
++        public override string Label => "Required package samples imported";
++
++        static IEnumerable<Sample> Missing()
++        {
++            foreach (var (package, names) in Required)
++            {
++                var samples = GetSamples(package);
++                foreach (var name in names)
++                {
++                    var sample = samples.FirstOrDefault(s => s.displayName == name);
++                    // Unknown sample (package missing) is reported by ViveDependencyCheck /
++                    // package resolve, not here; skip nulls.
++                    if (sample.displayName == name && !sample.isImported)
++                        yield return sample;
++                }
++            }
++        }
++
++        static List<Sample> GetSamples(string package)
++        {
++            // Try null version first (matches any installed version); fall back to
++            // the installed version string if the API rejects null.
++            var found = Sample.FindByPackage(package, null).ToList();
++            if (found.Count > 0) return found;
++
++            try
++            {
++                var info = UnityEditor.PackageManager.PackageInfo.FindForPackageName(package);
++                if (info != null)
++                    found = Sample.FindByPackage(package, info.version).ToList();
++            }
++            catch { /* package not resolvable — caller skips missing samples */ }
++            return found;
++        }
++
++        public override bool Evaluate(out string details)
++        {
++            var missing = Missing().Select(s => s.displayName).ToList();
++            details = missing.Count == 0
++                ? "All 5 samples imported."
++                : "Missing: " + string.Join(", ", missing);
++            return missing.Count == 0;
++        }
++
++        public override void Fix()
++        {
++            foreach (var sample in Missing().ToList())
++            {
++                UnityEngine.Debug.Log($"[VR Base Setup] importing sample '{sample.displayName}'");
++                sample.Import();
++            }
++        }
++    }
++}
+diff --git a/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/SamplesImportedCheck.cs.meta b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/SamplesImportedCheck.cs.meta
+new file mode 100644
+index 0000000..56ed5f2
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/SamplesImportedCheck.cs.meta
+@@ -0,0 +1,11 @@
++fileFormatVersion: 2
++guid: e7d0169fcfeb490fbafa735e086c0489
++MonoImporter:
++  externalObjects: {}
++  serializedVersion: 2
++  defaultReferences: []
++  executionOrder: 0
++  icon: {instanceID: 0}
++  userData:
++  assetBundleName:
++  assetBundleVariant:
+diff --git a/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/ViveDependencyCheck.cs b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/ViveDependencyCheck.cs
+new file mode 100644
+index 0000000..10a86b6
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/ViveDependencyCheck.cs
+@@ -0,0 +1,64 @@
++using System.IO;
++using System.Text.RegularExpressions;
++using UnityEditor;
++using UnityEditor.PackageManager;
++
++namespace Immrsiv.VRBase.Editor
++{
++    /// <summary>Ensures the internal Vive OpenXR 2.5.1 copy is installed.
++    /// The install URL is derived from how com.immrsiv.vive-vrbase itself was
++    /// added to the manifest, so no repo URL is hardcoded.</summary>
++    public class ViveDependencyCheck : SetupCheck
++    {
++        const string VivePackage = "com.htc.upm.vive.openxr";
++        const string SelfPackage = "com.immrsiv.vive-vrbase";
++        const string ManifestPath = "Packages/manifest.json";
++
++        public override string Label => "VIVE OpenXR Plugin 2.5.1 (internal copy)";
++
++        public override bool Evaluate(out string details)
++        {
++            bool installed = Directory.Exists($"Packages/{VivePackage}") ||
++                             AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(
++                                 $"Packages/{VivePackage}/package.json") != null;
++            details = installed
++                ? "Installed."
++                : "Not installed. Fix adds it from the same repository this package came from.";
++            return installed;
++        }
++
++        public override void Fix()
++        {
++            var manifest = File.ReadAllText(ManifestPath);
++            var selfEntry = Regex.Match(manifest,
++                $"\"{Regex.Escape(SelfPackage)}\"\\s*:\\s*\"([^\"]+)\"");
++            if (!selfEntry.Success)
++                throw new System.InvalidOperationException(
++                    $"{SelfPackage} not found in manifest.json — is it embedded? Then copy " +
++                    $"the sibling {VivePackage} folder into Packages/ manually.");
++
++            var source = selfEntry.Groups[1].Value;
++            string viveSource;
++            if (source.StartsWith("file:"))
++            {
++                // file:<path>/com.immrsiv.vive-vrbase -> sibling folder
++                viveSource = Regex.Replace(source, $"{Regex.Escape(SelfPackage)}/?$", VivePackage);
++            }
++            else if (source.Contains("?path="))
++            {
++                // git URL: swap the path query, keep any #revision suffix
++                viveSource = Regex.Replace(source,
++                    @"(\?path=)[^#]+", $"$1/Packages/{VivePackage}");
++            }
++            else
++                throw new System.InvalidOperationException(
++                    $"Cannot derive Vive package location from '{source}'. Add " +
++                    $"{VivePackage} to manifest.json manually (same repo, ?path=/Packages/{VivePackage}).");
++
++            var insertion = $"\"{VivePackage}\": \"{viveSource}\",\n    \"{SelfPackage}\"";
++            manifest = manifest.Replace($"\"{SelfPackage}\"", insertion);
++            File.WriteAllText(ManifestPath, manifest);
++            Client.Resolve();
++        }
++    }
++}
+diff --git a/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/ViveDependencyCheck.cs.meta b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/ViveDependencyCheck.cs.meta
+new file mode 100644
+index 0000000..0f2ed8d
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/Checks/ViveDependencyCheck.cs.meta
+@@ -0,0 +1,11 @@
++fileFormatVersion: 2
++guid: 1c5f5c8127be4ec390ec050624545bb4
++MonoImporter:
++  externalObjects: {}
++  serializedVersion: 2
++  defaultReferences: []
++  executionOrder: 0
++  icon: {instanceID: 0}
++  userData:
++  assetBundleName:
++  assetBundleVariant:
+diff --git a/Packages/com.immrsiv.vive-vrbase/Editor/Setup/SetupCheck.cs b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/SetupCheck.cs
+index d1fceec..15ebcda 100644
+--- a/Packages/com.immrsiv.vive-vrbase/Editor/Setup/SetupCheck.cs
++++ b/Packages/com.immrsiv.vive-vrbase/Editor/Setup/SetupCheck.cs
+@@ -11,24 +11,24 @@ namespace Immrsiv.VRBase.Editor
+         /// <summary>Returns true when the project already satisfies the requirement.
+         /// details always describes current vs expected state.</summary>
+         public abstract bool Evaluate(out string details);
+         public abstract void Fix();
+     }
+ 
+     public static class SetupCheckRegistry
+     {
+         public static List<SetupCheck> CreateAll() => new List<SetupCheck>
+         {
++            new ViveDependencyCheck(),
++            new SamplesImportedCheck(),
+             new ColorSpaceCheck(),
+             new InputHandlerCheck(),
+             new CompanyNameCheck(),
+             new AndroidPlayerCheck(),
+-            // Populated by Tasks 7-9, in fix order:
+-            // new ViveDependencyCheck(),
+-            // new SamplesImportedCheck(),
++            // Populated by Tasks 8-9, in fix order:
+             // new XRLoaderCheck(),
+             // new OpenXRFeaturesCheck(),
+             // new URPSettingsCheck(),
+             // new BuildTargetCheck(),
+         };
+     }
+ }

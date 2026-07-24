@@ -1,0 +1,23 @@
+# Review package: 33a2f7c..67c869b
+
+## Commits
+67c869b Verify import workflow end-to-end in scratch project
+
+## Files changed
+ Packages/com.immrsiv.vive-vrbase/README.md.meta | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+## Diff
+diff --git a/Packages/com.immrsiv.vive-vrbase/README.md.meta b/Packages/com.immrsiv.vive-vrbase/README.md.meta
+new file mode 100644
+index 0000000..e09d785
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/README.md.meta
+@@ -0,0 +1,7 @@
++fileFormatVersion: 2
++guid: b351eb86d1ddac344bf0443a701dbeb5
++TextScriptImporter:
++  externalObjects: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 

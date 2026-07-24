@@ -1,0 +1,188 @@
+# Review package: eb4277a..d48af9b
+
+## Commits
+d48af9b Scaffold com.immrsiv.vive-vrbase package with XR dependencies
+
+## Files changed
+ Packages/com.immrsiv.vive-vrbase/Editor.meta       |  8 ++++++++
+ .../Editor/Immrsiv.VRBase.Editor.asmdef            | 16 ++++++++++++++++
+ .../Editor/Immrsiv.VRBase.Editor.asmdef.meta       |  7 +++++++
+ Packages/com.immrsiv.vive-vrbase/Runtime.meta      |  8 ++++++++
+ .../Runtime/Immrsiv.VRBase.asmdef                  |  9 +++++++++
+ .../Runtime/Immrsiv.VRBase.asmdef.meta             |  7 +++++++
+ Packages/com.immrsiv.vive-vrbase/package.json      | 22 ++++++++++++++++++++++
+ Packages/com.immrsiv.vive-vrbase/package.json.meta |  7 +++++++
+ Packages/packages-lock.json                        | 13 +++++++++++++
+ 9 files changed, 97 insertions(+)
+
+## Diff
+diff --git a/Packages/com.immrsiv.vive-vrbase/Editor.meta b/Packages/com.immrsiv.vive-vrbase/Editor.meta
+new file mode 100644
+index 0000000..1dede60
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Editor.meta
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: 658d7851787cf414991bb73ced5f22f5
++folderAsset: yes
++DefaultImporter:
++  externalObjects: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/Packages/com.immrsiv.vive-vrbase/Editor/Immrsiv.VRBase.Editor.asmdef b/Packages/com.immrsiv.vive-vrbase/Editor/Immrsiv.VRBase.Editor.asmdef
+new file mode 100644
+index 0000000..808df29
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Editor/Immrsiv.VRBase.Editor.asmdef
+@@ -0,0 +1,16 @@
++{
++  "name": "Immrsiv.VRBase.Editor",
++  "rootNamespace": "Immrsiv.VRBase.Editor",
++  "references": [
++    "Unity.XR.Management",
++    "Unity.XR.Management.Editor",
++    "Unity.XR.OpenXR",
++    "Unity.XR.OpenXR.Editor",
++    "Unity.XR.CoreUtils",
++    "Unity.XR.CoreUtils.Editor",
++    "Unity.RenderPipelines.Core.Runtime",
++    "Unity.RenderPipelines.Universal.Runtime"
++  ],
++  "includePlatforms": ["Editor"],
++  "autoReferenced": true
++}
+diff --git a/Packages/com.immrsiv.vive-vrbase/Editor/Immrsiv.VRBase.Editor.asmdef.meta b/Packages/com.immrsiv.vive-vrbase/Editor/Immrsiv.VRBase.Editor.asmdef.meta
+new file mode 100644
+index 0000000..7bc347a
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Editor/Immrsiv.VRBase.Editor.asmdef.meta
+@@ -0,0 +1,7 @@
++fileFormatVersion: 2
++guid: dfdf9ff5aaf19f048a7ea7c532c07c9e
++AssemblyDefinitionImporter:
++  externalObjects: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/Packages/com.immrsiv.vive-vrbase/Runtime.meta b/Packages/com.immrsiv.vive-vrbase/Runtime.meta
+new file mode 100644
+index 0000000..71e4834
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Runtime.meta
+@@ -0,0 +1,8 @@
++fileFormatVersion: 2
++guid: d449f69110889d240871e8492e2a09d1
++folderAsset: yes
++DefaultImporter:
++  externalObjects: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/Packages/com.immrsiv.vive-vrbase/Runtime/Immrsiv.VRBase.asmdef b/Packages/com.immrsiv.vive-vrbase/Runtime/Immrsiv.VRBase.asmdef
+new file mode 100644
+index 0000000..eb9c8fa
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Runtime/Immrsiv.VRBase.asmdef
+@@ -0,0 +1,9 @@
++{
++  "name": "Immrsiv.VRBase",
++  "rootNamespace": "Immrsiv.VRBase",
++  "references": [
++    "Unity.XR.Interaction.Toolkit",
++    "Unity.InputSystem"
++  ],
++  "autoReferenced": true
++}
+diff --git a/Packages/com.immrsiv.vive-vrbase/Runtime/Immrsiv.VRBase.asmdef.meta b/Packages/com.immrsiv.vive-vrbase/Runtime/Immrsiv.VRBase.asmdef.meta
+new file mode 100644
+index 0000000..6af55ce
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/Runtime/Immrsiv.VRBase.asmdef.meta
+@@ -0,0 +1,7 @@
++fileFormatVersion: 2
++guid: e3417b597e429934388d246bfed06b53
++AssemblyDefinitionImporter:
++  externalObjects: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/Packages/com.immrsiv.vive-vrbase/package.json b/Packages/com.immrsiv.vive-vrbase/package.json
+new file mode 100644
+index 0000000..7c477c9
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/package.json
+@@ -0,0 +1,22 @@
++{
++  "name": "com.immrsiv.vive-vrbase",
++  "version": "1.0.0",
++  "displayName": "Immrsiv Vive VR Base",
++  "description": "Internal VR base template: XR package prerequisites, ready-made VR prefabs (Environment, Grabbable, ViveRig) and a project setup window for Vive OpenXR development.",
++  "unity": "6000.3",
++  "dependencies": {
++    "com.unity.xr.management": "4.5.4",
++    "com.unity.xr.interaction.toolkit": "3.3.2",
++    "com.unity.xr.hands": "1.7.3",
++    "com.unity.xr.openxr": "1.16.1",
++    "com.unity.inputsystem": "1.19.0",
++    "com.unity.render-pipelines.universal": "17.3.0"
++  },
++  "samples": [
++    {
++      "displayName": "VR Project Settings",
++      "description": "URP pipeline assets, renderers and volume profile preconfigured for VR (PC + Mobile).",
++      "path": "Samples~/VR Project Settings"
++    }
++  ]
++}
+diff --git a/Packages/com.immrsiv.vive-vrbase/package.json.meta b/Packages/com.immrsiv.vive-vrbase/package.json.meta
+new file mode 100644
+index 0000000..6cbe2f1
+--- /dev/null
++++ b/Packages/com.immrsiv.vive-vrbase/package.json.meta
+@@ -0,0 +1,7 @@
++fileFormatVersion: 2
++guid: 1c407208af9b5834ca23e74219154c55
++PackageManifestImporter:
++  externalObjects: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/Packages/packages-lock.json b/Packages/packages-lock.json
+index 3cf8dca..39b0bc6 100644
+--- a/Packages/packages-lock.json
++++ b/Packages/packages-lock.json
+@@ -4,20 +4,33 @@
+       "version": "file:com.htc.upm.vive.openxr",
+       "depth": 0,
+       "source": "embedded",
+       "dependencies": {
+         "com.unity.xr.management": "4.2.1",
+         "com.unity.inputsystem": "1.7.0",
+         "com.unity.xr.openxr": "1.12.1",
+         "com.unity.xr.interaction.toolkit": "2.5.4"
+       }
+     },
++    "com.immrsiv.vive-vrbase": {
++      "version": "file:com.immrsiv.vive-vrbase",
++      "depth": 0,
++      "source": "embedded",
++      "dependencies": {
++        "com.unity.xr.management": "4.5.4",
++        "com.unity.xr.interaction.toolkit": "3.3.2",
++        "com.unity.xr.hands": "1.7.3",
++        "com.unity.xr.openxr": "1.16.1",
++        "com.unity.inputsystem": "1.19.0",
++        "com.unity.render-pipelines.universal": "17.3.0"
++      }
++    },
+     "com.unity.ai.navigation": {
+       "version": "2.0.13",
+       "depth": 0,
+       "source": "registry",
+       "dependencies": {
+         "com.unity.modules.ai": "1.0.0"
+       },
+       "url": "https://packages.unity.com"
+     },
+     "com.unity.burst": {
