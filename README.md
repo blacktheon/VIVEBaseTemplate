@@ -82,7 +82,7 @@ Find them under `Packages/Immrsiv Vive VR Base/Runtime/Prefabs/`:
 |---|---|---|
 | 1 | VIVE OpenXR Plugin | 2.5.1 installed from this repository (URL derived automatically — works from GitHub *and* local clones) |
 | 2 | Package samples | All five samples imported |
-| 3 | Sample materials | All imported sample materials use URP shaders (re-imports samples if built-in Standard materials are detected — no pink objects) |
+| 3 | Sample materials | All imported sample materials use URP shaders (built-in Standard materials are converted to URP in place — no pink objects) |
 | 4 | Preset Manager | XRI Left/Right controller presets registered as defaults with Left/Right filters |
 | 5 | Color space | Linear |
 | 6 | Input handling | Input System Package (new) |

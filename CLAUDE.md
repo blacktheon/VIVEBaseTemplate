@@ -72,8 +72,14 @@ Quirks:
   they are enforced by `AndroidPlayerCheck` on each machine instead.
 - UPM lock-pins EACH git package to its own commit hash: updating
   com.immrsiv.vive-vrbase does NOT update com.htc.upm.vive.openxr even though
-  they share the repo. Fixes shipped inside the frozen Vive copy therefore
-  need a Vive-entry re-resolve on consumer machines — `SampleMaterialsCheck.Fix`
-  self-heals by re-adding the Vive manifest entry when the installed copy's
-  `Samples~` still contains Standard-shader materials.
+  they share the repo — remind consumers to update both when Vive-copy content
+  changes.
+- `SampleMaterialsCheck.Fix` converts Standard-shader sample materials to URP
+  IN PLACE (URP `StandardUpgrader`), never by sample re-import: some sources
+  are immutable and ship Standard materials forever (XRI Starter Assets), so
+  re-importing loops red. Never "fix" this check back to re-importing.
+- Never ship sample-settings assets with GUIDs inherited from Unity's URP
+  project template — they collide with every consumer project created from
+  that template (this bit us once; the five VR Project Settings assets now
+  have unique regenerated GUIDs).
 - Commit messages end with: `Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>`.

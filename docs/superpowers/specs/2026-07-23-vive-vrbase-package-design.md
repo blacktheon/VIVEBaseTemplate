@@ -101,7 +101,7 @@ in order. Nothing changes without a click. Checks re-evaluate on window focus.
 |---|---|---|---|
 | 1 | Vive OpenXR package | `com.htc.upm.vive.openxr` 2.5.1 present | Add manifest entry (base URL derived from this package's own manifest entry, `?path=Packages/com.htc.upm.vive.openxr`) |
 | 2 | Samples imported | XRI: Starter Assets, Hands Interaction Demo · XR Hands: HandVisualizer · Vive: VIVE OpenXR Samples, VIVE OpenXR Toolkits | `UnityEditor.PackageManager.UI.Sample.Import()` |
-| 2b | Sample materials URP | No imported sample material uses built-in Standard/Standard Specular (the frozen Vive `Samples~` ships URP-converted materials, synced from this template's converted copies) | Re-import affected samples with `Sample.ImportOptions.OverridePreviousImports` |
+| 2b | Sample materials URP | No imported sample material uses built-in Standard/Standard Specular (the frozen Vive `Samples~` ships URP-converted materials; XRI Starter Assets ships Standard materials from an immutable source) | Convert offending materials in place via URP `MaterialUpgrader`/`StandardUpgrader` |
 | 2c | Preset Manager | XRI Starter Assets "XRI Default Left/Right Controller InputActionManager" presets registered as type defaults with filters Left/Right (mirrors this project's `PresetManager.asset`) | `Preset.SetDefaultPresetsForType` |
 | 3 | Color space | Linear | `PlayerSettings.colorSpace` |
 | 4 | Input handling | Input System (new) only | `activeInputHandler = 1` via SerializedObject |
