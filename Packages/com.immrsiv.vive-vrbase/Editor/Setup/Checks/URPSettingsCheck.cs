@@ -12,8 +12,8 @@ namespace Immrsiv.VRBase.Editor
     /// suggests a low tier (mobile/performant), else PC_RPAsset.</summary>
     public class URPSettingsCheck : SetupCheck
     {
-        const string PCGuid = "4b83569d67af61e458304325a23e5dfd";
-        const string MobileGuid = "5e6cbd92db86f4b18aec3ed561671858";
+        const string PCGuid = "29611221bc054a1f8d5fd4d7a003f736";
+        const string MobileGuid = "d0319c1d78784457b8f212e7901aaa72";
 
         public override string Label => "URP: VR pipeline assets assigned (PC + Mobile)";
 
@@ -60,9 +60,13 @@ namespace Immrsiv.VRBase.Editor
             {
                 var sample = Sample.FindByPackage("com.immrsiv.vive-vrbase", null)
                     .FirstOrDefault(s => s.displayName == "VR Project Settings");
-                if (sample.displayName == "VR Project Settings" && !sample.isImported)
+                if (sample.displayName == "VR Project Settings")
                 {
-                    sample.Import();
+                    // Import with override even if marked imported: an earlier package
+                    // version shipped these assets with GUIDs colliding with Unity's
+                    // URP template, so a previous import may exist with mangled GUIDs.
+                    sample.Import(Sample.ImportOptions.OverridePreviousImports |
+                                  Sample.ImportOptions.HideImportWindow);
                     AssetDatabase.Refresh();
                 }
             }
