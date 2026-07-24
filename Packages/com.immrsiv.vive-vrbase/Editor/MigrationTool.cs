@@ -22,6 +22,17 @@ namespace Immrsiv.VRBase.Editor
         [MenuItem("Immrsiv/Dev/Migrate Template Assets Into Package")]
         public static void Run()
         {
+            // One-shot guard: in a consumer project (or after migration) the source
+            // prefabs no longer live under Assets/, and running would be a no-op.
+            if (!RootPrefabs.Any(File.Exists))
+            {
+                Debug.Log("[Migration] Nothing to migrate: no template prefabs under " +
+                          "Assets/Prefabs. This one-shot dev tool only applies to the " +
+                          "original template layout.");
+                if (Application.isBatchMode) EditorApplication.Exit(0);
+                return;
+            }
+
             var deps = AssetDatabase.GetDependencies(RootPrefabs, true)
                 .Where(p => p.StartsWith("Assets/", StringComparison.Ordinal))
                 .Where(p => !p.StartsWith("Assets/Samples/", StringComparison.Ordinal))
