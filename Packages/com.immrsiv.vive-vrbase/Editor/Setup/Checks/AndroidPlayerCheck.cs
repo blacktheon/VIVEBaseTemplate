@@ -36,6 +36,10 @@ namespace Immrsiv.VRBase.Editor
                 issues.Add($"orientation {PlayerSettings.defaultInterfaceOrientation} (want LandscapeLeft)");
             if (OverrideAppIdProp(out _).boolValue)
                 issues.Add("'Override default package name' is checked (want unchecked)");
+            // The Build Settings "Texture Compression" dropdown is a separate,
+            // per-machine setting from the Player Settings format list below.
+            if (EditorUserBuildSettings.androidBuildSubtarget != MobileTextureSubtarget.ASTC)
+                issues.Add($"Build Settings texture compression {EditorUserBuildSettings.androidBuildSubtarget} (want ASTC)");
 
             // Check ASTC texture compression via SerializedObject fallback
             // (PlayerSettings.Android.textureCompressionFormats may not exist in all Unity 6 builds)
@@ -74,6 +78,7 @@ namespace Immrsiv.VRBase.Editor
             PlayerSettings.SetGraphicsAPIs(BuildTarget.Android,
                 new[] { GraphicsDeviceType.OpenGLES3 });
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
+            EditorUserBuildSettings.androidBuildSubtarget = MobileTextureSubtarget.ASTC;
             var prop = OverrideAppIdProp(out var so);
             prop.boolValue = false;
             so.ApplyModifiedProperties();

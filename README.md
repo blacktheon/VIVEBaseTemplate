@@ -76,21 +76,23 @@ Find them under `Packages/Immrsiv Vive VR Base/Runtime/Prefabs/`:
 | **Grabbable** | Physics-based hand-interaction playground — mug, dice, door, steering wheel, buttons — using Vive's Realistic Hand Interaction |
 | **Environment** | A ready outdoor test environment (racetrack, terrain, water) so you can be driving your rig around in seconds |
 
-### Project configuration — the 11 checks
+### Project configuration — the 13 checks
 
 | ✅ | Check | Enforced state |
 |---|---|---|
 | 1 | VIVE OpenXR Plugin | 2.5.1 installed from this repository (URL derived automatically — works from GitHub *and* local clones) |
 | 2 | Package samples | All five samples imported |
-| 3 | Color space | Linear |
-| 4 | Input handling | Input System Package (new) |
-| 5 | Company name | Immrsiv *(your product name is left alone)* |
-| 6 | Android player | minSdk 29 · ARM64 · IL2CPP · OpenGLES3 only (no Vulkan) · ASTC textures · Landscape Left |
-| 7 | XR Plug-in Management | OpenXR loader enabled for both Standalone (PC streaming) and Android (headset) |
-| 8 | OpenXR | Single Pass Instanced / Multi-view render mode · VIVE XR Support + Hand Tracking feature groups · Focus 3 / Cosmos controller + Hand Interaction profiles |
-| 9 | XR Project Validation | Unity's own validation issues auto-fixed *(advisory)* |
-| 10 | URP | VR-tuned pipeline assets wired into Graphics + every quality level — PC (HDR) and Mobile (MSAA 4×, HDR off) |
-| 11 | Build target | Android suggested *(advisory — asks before switching)* |
+| 3 | Sample materials | All imported sample materials use URP shaders (re-imports samples if built-in Standard materials are detected — no pink objects) |
+| 4 | Preset Manager | XRI Left/Right controller presets registered as defaults with Left/Right filters |
+| 5 | Color space | Linear |
+| 6 | Input handling | Input System Package (new) |
+| 7 | Company name | Immrsiv *(your product name is left alone)* |
+| 8 | Android player | minSdk 29 · ARM64 · IL2CPP · OpenGLES3 only (no Vulkan) · ASTC textures (Player **and** Build Settings) · Landscape Left |
+| 9 | XR Plug-in Management | OpenXR loader enabled for both Standalone (PC streaming) and Android (headset) |
+| 10 | OpenXR | VIVE XR Support feature group checked on both platforms · Single Pass Instanced / Multi-view render mode · Focus 3 / Cosmos controller + Hand Interaction profiles + Hand Tracking |
+| 11 | XR Project Validation | Unity's own validation issues auto-fixed *(advisory)* |
+| 12 | URP | VR-tuned pipeline assets wired into Graphics + every quality level — PC (HDR) and Mobile (MSAA 4×, HDR off) |
+| 13 | Build target | Android suggested *(advisory — asks before switching)* |
 
 ---
 

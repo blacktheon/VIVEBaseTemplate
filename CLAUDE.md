@@ -23,7 +23,7 @@ thing — fix the check, never the project settings.
 
 ```powershell
 $u = "C:\Program Files\Unity\Hub\Editor\6000.3.19f1\Editor\Unity.exe"
-# All 11 setup checks (exit 0 = no non-advisory failures):
+# All 13 setup checks (exit 0 = no non-advisory failures):
 & $u -batchmode -quit -projectPath . -executeMethod Immrsiv.VRBase.Editor.SetupCLI.RunChecks -logFile Logs\checks.log
 # Fix everything fixable non-interactively:
 & $u -batchmode -quit -projectPath . -executeMethod Immrsiv.VRBase.Editor.SetupCLI.FixAll -logFile Logs\fix.log
@@ -63,4 +63,11 @@ Quirks:
 - The embedded Vive package.json declares sample path `Samples~/ToolKits` while
   the folder is `Toolkits` — upstream quirk, harmless on Windows/macOS; do not
   "fix" one side only.
+- The frozen Vive `Samples~` materials were URP-converted IN PLACE (synced from
+  this template's converted `Assets/Samples` copies, same GUIDs). If a Vive
+  sample material ever renders pink, sync the converted copy over the `Samples~`
+  original again — never ship built-in Standard-shader materials in the frozen copy.
+- Per-machine settings (Build Settings texture compression =
+  `EditorUserBuildSettings.androidBuildSubtarget`) can't ship via the repo —
+  they are enforced by `AndroidPlayerCheck` on each machine instead.
 - Commit messages end with: `Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>`.

@@ -20,6 +20,8 @@ namespace Immrsiv.VRBase.Editor
         {
             new ViveDependencyCheck(),
             new SamplesImportedCheck(),
+            new SampleMaterialsCheck(),
+            new PresetManagerCheck(),
             new ColorSpaceCheck(),
             new InputHandlerCheck(),
             new CompanyNameCheck(),
